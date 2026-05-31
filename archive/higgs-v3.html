@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATOM MODEL: DARK MATTER + QUANTUM GRAVITY + STANDARD MODEL</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: #000000;
+        overflow: hidden;
+        font-family: 'Courier New', monospace;
+        color: #0ff;
+    }
+    
+    canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+    }
+    
+    #title {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 16px;
+        font-weight: bold;
+        text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+        white-space: nowrap;
+        z-index: 10;
+        text-align: center;
+    }
+    
+    #subtitle {
+        position: absolute;
+        top: 35px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 12px;
+        color: #f0f;
+        text-shadow: 0 0 8px #f0f;
+        z-index: 10;
+    }
+    
+    #stats {
+        position: absolute;
+        top: 60px;
+        left: 10px;
+        font-size: 11px;
+        line-height: 1.6;
+        background: rgba(0, 20, 40, 0.7);
+        padding: 10px;
+        border: 1px solid #0ff;
+        border-radius: 4px;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        z-index: 10;
+        min-width: 280px;
+    }
+    
+    #legend {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        font-size: 10px;
+        line-height: 1.5;
+        background: rgba(0, 20, 40, 0.7);
+        padding: 10px;
+        border: 1px solid #0ff;
+        border-radius: 4px;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        z-index: 10;
+        max-width: 400px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    
+    .stat-line {
+        margin: 2px 0;
+    }
+    
+    .highlight {
+        color: #ff0;
+        text-shadow: 0 0 5px #ff0;
+    }
+    
+    .gravity {
+        color: #f0f;
+        text-shadow: 0 0 5px #f0f;
+    }
+    
+    .dm {
+        color: #666;
+        text-shadow: 0 0 5px #444;
+    }
+    
+    #transition {
+        position: absolute;
+        top: 60px;
+        right: 10px;
+        font-size: 24px;
+        font-weight: bold;
+        color: #ff0;
+        text-shadow: 0 0 15px #ff0, 0 0 30px #ff0;
+        z-index: 10;
+    }
+</style>
+</head>
+<body>
+    <div id="title">ATOM MODEL: DARK MATTER + QUANTUM GRAVITY + STANDARD MODEL</div>
+    <div id="subtitle">4d >>>> 0d 0.>>>>> >>>> 8d</div>
+    <div id="stats">
+        <div class="stat-line">PHOTONS EMITTED: <span id="photon-count" class="highlight">0</span></div>
+        <div class="stat-line">GLUONS EXCHANGED: <span id="gluon-count" class="highlight">0</span></div>
+        <div class="stat-line">W/Z BOSONS: <span id="weak-count" class="highlight">0</span></div>
+        <div class="stat-line">NEUTRINOS: <span id="neutrino-count" class="highlight">0</span></div>
+        <div class="stat-line">MUON DECAYS: <span id="muon-count" class="highlight">0</span></div>
+        <div class="stat-line">TAU DECAYS: <span id="tau-count" class="highlight">0</span></div>
+        <div class="stat-line">HIGGS BOSONS: <span id="higgs-count" class="highlight">0</span></div>
+        <div class="stat-line gravity">GRAVITONS CREATED: <span id="graviton-count">0</span></div>
+        <div class="stat-line dm">DARK MATTER HALO: <span id="dm-count">0</span> DM</div>
+        <div class="stat-line">ELECTRON STATE: <span id="electron-state" class="highlight">8d</span></div>
+        <div class="stat-line">NUCLEAR STATE: <span id="nuclear-state" class="highlight">STABLE</span></div>
+    </div>
+    <div id="transition">{00 ^?^ 00}</div>
+    <div id="legend">
+        <div><span style="color:#f00">●</span> PROTON (uud)</div>
+        <div><span style="color:#08f">●</span> NEUTRON (udd)</div>
+        <div><span style="color:#0ff">●</span> ELECTRON</div>
+        <div><span style="color:#ff0">◊</span> PHOTON γ</div>
+        <div><span style="color:#f0f">~</span> GLUON g</div>
+        <div><span style="color:#fa0">■</span> W/Z BOSON</div>
+        <div><span style="color:#0f0">▲</span> NEUTRINO ν</div>
+        <div><span style="color:#f80">●</span> MUON μ / TAU τ</div>
+        <div><span style="color:#f5f">★</span> HIGGS H</div>
+        <div><span style="color:#f0f">⬡</span> GRAVITON G</div>
+        <div><span style="color:#444">◆</span> DARK MATTER χ</div>
+        <div><span style="color:#fff">u/d/s/c/b/t</span> QUARKS</div>
+    </div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        let centerX = width / 2;
+        let centerY = height / 2;
+        
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            centerX = width / 2;
+            centerY = height / 2;
+        });
+        
+        // Stats
+        let stats = {
+            photons: 0,
+            gluons: 0,
+            weakBosons: 0,
+            neutrinos: 0,
+            muons: 0,
+            taus: 0,
+            higgs: 0,
+            gravitons: 0,
+            darkMatter: 0
+        };
+        
+        // Time tracking
+        let time = 0;
+        let gridTime = 0;
+        
+        // Electron transition states: 8d -> 4d -> 0d -> 8d
+        const ELECTRON_STATES = [8, 4, 0];
+        let currentElectronStateIdx = 0;
+        let electronTransitionTime = 0;
+        let electronTransitionDuration = 180;
+        let electronTransitioning = false;
+        let emissionSymbol = '?';
+        
+        // Particle arrays
+        let protons = [];
+        let neutrons = [];
+        let electrons = [];
+        let photons = [];
+        let gluons = [];
+        let quarks = [];
+        let antiquarks = [];
+        let mesons = [];
+        let weakBosons = [];
+        let neutrinos = [];
+        let muons = [];
+        let taus = [];
+        let higgs = [];
+        let gravitons = [];
+        let darkMatterParticles = [];
+        
+        // Image loading with error handling
+        class SafeImage {
+            constructor(color) {
+                this.img = new Image();
+                this.loaded = false;
+                this.color = color;
+                this.fallback = true;
+                
+                this.img.onerror = () => {
+                    this.loaded = false;
+                    this.fallback = true;
+                };
+                this.img.onload = () => {
+                    this.loaded = true;
+                    this.fallback = false;
+                };
+            }
+            
+            draw(ctx, x, y, size, rotation = 0) {
+                if (this.loaded && !this.fallback) {
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(rotation);
+                    ctx.drawImage(this.img, -size/2, -size/2, size, size);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(x, y, size/2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+        
+        // Grid class - neon grid using canvas lines only
+        class NeonGrid {
+            constructor() {
+                this.spacing = 40;
+                this.offset = 0;
+            }
+            
+            update() {
+                this.offset = (this.offset + 0.5) % this.spacing;
+            }
+            
+            draw() {
+                const glowIntensity = 0.3 + 0.2 * Math.sin(gridTime * 0.02);
+                
+                ctx.strokeStyle = `rgba(0, 255, 255, ${glowIntensity})`;
+                ctx.lineWidth = 1;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#0ff';
+                
+                for (let x = -this.offset; x < width; x += this.spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+                
+                for (let y = -this.offset; y < height; y += this.spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+                
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        // Quark class
+        class Quark {
+            constructor(x, y, type, charge, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.type = type; // u, d, s, c, b, t
+                this.charge = charge;
+                this.color = color; // R, G, B
+                this.radius = 4;
+                this.mass = 1;
+                this.confined = true;
+                this.lifetime = Infinity;
+            }
+            
+            update() {
+                if (this.confined) return;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.lifetime--;
+            }
+            
+            draw() {
+                const colors = {R: '#f44', G: '#4f4', B: '#44f'};
+                ctx.fillStyle = colors[this.color] || '#fff';
+                ctx.font = '10px Courier New';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.type, this.x, this.y - 8);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Nucleon base class
+        class Nucleon {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.type = type; // 'proton' or 'neutron'
+                this.radius = 18;
+                this.quarks = [];
+                this.gluonTimer = 0;
+                this.strongForceTimer = 0;
+                this.betaDecayTimer = type === 'neutron' ? Math.random() * 600 + 400 : 999999;
+                this.canDecay = type === 'neutron';
+                this.decayed = false;
+            }
+            
+            initQuarks() {
+                if (this.type === 'proton') {
+                    // uud
+                    this.quarks = [
+                        new Quark(this.x - 5, this.y - 5, 'u', '+2/3', 'R'),
+                        new Quark(this.x + 5, this.y - 5, 'u', '+2/3', 'G'),
+                        new Quark(this.x, this.y + 5, 'd', '-1/3', 'B')
+                    ];
+                } else {
+                    // udd
+                    this.quarks = [
+                        new Quark(this.x - 5, this.y - 5, 'u', '+2/3', 'R'),
+                        new Quark(this.x + 5, this.y - 5, 'd', '-1/3', 'G'),
+                        new Quark(this.x, this.y + 5, 'd', '-1/3', 'B')
+                    ];
+                }
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                // Confine quarks
+                this.quarks.forEach(q => {
+                    q.x = this.x + (q.x - this.x) * 0.95;
+                    q.y = this.y + (q.y - this.y) * 0.95;
+                    q.confined = true;
+                });
+                
+                // Beta decay for neutrons
+                if (this.canDecay && !this.decayed) {
+                    this.betaDecayTimer--;
+                    if (this.betaDecayTimer <= 0) {
+                        this.betaDecay();
+                    }
+                }
+                
+                // Nuclear bounds
+                const dist = Math.sqrt((this.x - centerX) ** 2 + (this.y - centerY) ** 2);
+                if (dist > 60) {
+                    const angle = Math.atan2(centerY - this.y, centerX - this.x);
+                    this.vx += Math.cos(angle) * 0.1;
+                    this.vy += Math.sin(angle) * 0.1;
+                }
+                
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+            }
+            
+            betaDecay() {
+                if (this.decayed) return;
+                this.decayed = true;
+                this.type = 'proton';
+                
+                // d -> u + W- -> u + e- + ν̄e
+                const wBoson = new WeakBoson(this.x, this.y, 'W-');
+                weakBosons.push(wBoson);
+                stats.weakBosons++;
+                
+                setTimeout(() => {
+                    const electron = new Electron(this.x + 10, this.y, 4);
+                    electrons.push(electron);
+                    const neutrino = new Neutrino(this.x - 10, this.y, 'antineutrino');
+                    neutrinos.push(neutrino);
+                    stats.neutrinos++;
+                }, 300);
+                
+                document.getElementById('nuclear-state').textContent = 'BETA DECAY';
+                setTimeout(() => {
+                    document.getElementById('nuclear-state').textContent = 'STABLE';
+                }, 2000);
+            }
+            
+            draw() {
+                const color = this.type === 'proton' ? '#f00' : '#08f';
+                ctx.fillStyle = color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                this.quarks.forEach(q => q.draw());
+                
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 12px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.type === 'proton' ? 'p+' : 'n', this.x, this.y + 4);
+            }
+        }
+        
+        // Electron with transition states
+        class Electron {
+            constructor(x, y, shell) {
+                this.x = x;
+                this.y = y;
+                this.shell = shell; // 0, 4, or 8
+                this.angle = Math.random() * Math.PI * 2;
+                this.radius = shell === 8 ? 140 : shell === 4 ? 100 : 60;
+                this.speed = 0.05;
+                this.targetRadius = this.radius;
+                this.transitionSpeed = 0.05;
+            }
+            
+            setShell(shell) {
+                this.shell = shell;
+                this.targetRadius = shell === 8 ? 140 : shell === 4 ? 100 : 60;
+            }
+            
+            update() {
+                this.angle += this.speed;
+                this.radius += (this.targetRadius - this.radius) * this.transitionSpeed;
+                this.x = centerX + Math.cos(this.angle) * this.radius;
+                this.y = centerY + Math.sin(this.angle) * this.radius;
+                
+                // Random chance to emit muon/tau
+                if (Math.random() < 0.0005 && this.shell === 8) {
+                    if (Math.random() < 0.5) {
+                        muons.push(new Muon(this.x, this.y));
+                        stats.muons++;
+                    } else {
+                        taus.push(new Tau(this.x, this.y));
+                        stats.taus++;
+                    }
+                }
+                
+                // Random chance to emit Higgs
+                if (Math.random() < 0.0003) {
+                    higgs.push(new Higgs(this.x, this.y));
+                    stats.higgs++;
+                }
+            }
+            
+            draw() {
+                ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, this.targetRadius, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#0ff';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#0ff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('e-', this.x, this.y - 10);
+            }
+        }
+        
+        // Photon
+        class Photon {
+            constructor(x, y, targetX, targetY) {
+                this.x = x;
+                this.y = y;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                const angle = Math.atan2(targetY - y, targetX - x);
+                const speed = 6;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.life = 100;
+                this.wave = 0;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                this.wave += 0.3;
+            }
+            
+            draw() {
+                ctx.strokeStyle = '#ff0';
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ff0';
+                ctx.beginPath();
+                const waveY = Math.sin(this.wave) * 5;
+                ctx.moveTo(this.x - this.vx, this.y - this.vy + waveY);
+                ctx.lineTo(this.x, this.y - waveY);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                ctx.fillStyle = '#ff0';
+                ctx.font = '12px Courier New';
+                ctx.fillText('γ', this.x, this.y - 8);
+            }
+        }
+        
+        // Gluon - strong force
+        class Gluon {
+            constructor(x, y, target) {
+                this.x = x;
+                this.y = y;
+                this.target = target;
+                this.progress = 0;
+                this.speed = 0.08;
+                this.coilPhase = 0;
+            }
+            
+            update() {
+                this.progress += this.speed;
+                this.coilPhase += 0.5;
+                if (this.progress >= 1) return true;
+                return false;
+            }
+            
+            draw() {
+                const t = this.progress;
+                const x = this.x + (this.target.x - this.x) * t;
+                const y = this.y + (this.target.y - this.y) * t;
+                
+                ctx.strokeStyle = '#f0f';
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#f0f';
+                ctx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const ft = (i / 10) * t;
+                    const fx = this.x + (this.target.x - this.x) * ft;
+                    const fy = this.y + (this.target.y - this.y) * ft;
+                    const offset = Math.sin(this.coilPhase + i) * 4;
+                    const perpAngle = Math.atan2(this.target.y - this.y, this.target.x - this.x) + Math.PI / 2;
+                    const ox = Math.cos(perpAngle) * offset;
+                    const oy = Math.sin(perpAngle) * offset;
+                    if (i === 0) ctx.moveTo(fx + ox, fy + oy);
+                    else ctx.lineTo(fx + ox, fy + oy);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        // Weak boson W/Z
+        class WeakBoson {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 4;
+                this.vy = (Math.random() - 0.5) * 4;
+                this.type = type; // W+, W-, Z0
+                this.life = 30;
+                this.maxLife = 30;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                return this.life <= 0;
+            }
+            
+            draw() {
+                const alpha = this.life / this.maxLife;
+                ctx.fillStyle = `rgba(255, 170, 0, ${alpha})`;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#fa0';
+                ctx.fillRect(this.x - 6, this.y - 6, 12, 12);
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.type, this.x, this.y - 12);
+            }
+        }
+        
+        // Neutrino
+        class Neutrino {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 8;
+                this.vy = (Math.random() - 0.5) * 8;
+                this.type = type; // neutrino or antineutrino
+                this.life = 200;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                return this.life <= 0;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#0f0';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#0f0';
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y - 6);
+                ctx.lineTo(this.x - 5, this.y + 4);
+                ctx.lineTo(this.x + 5, this.y + 4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        // Muon
+        class Muon {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 3;
+                this.vy = (Math.random() - 0.5) * 3;
+                this.life = 120;
+                this.decayed = false;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                
+                if (this.life <= 0 && !this.decayed) {
+                    this.decayed = true;
+                    // μ- -> e- + ν̄e + νμ
+                    electrons.push(new Electron(this.x, this.y, 8));
+                    neutrinos.push(new Neutrino(this.x + 10, this.y, 'antineutrino'));
+                    neutrinos.push(new Neutrino(this.x - 10, this.y, 'neutrino'));
+                    stats.neutrinos += 2;
+                    return true;
+                }
+                return false;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#f80';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#f80';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('μ-', this.x, this.y - 12);
+            }
+        }
+        
+        // Tau
+        class Tau {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.life = 80;
+                this.decayed = false;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                
+                if (this.life <= 0 && !this.decayed) {
+                    this.decayed = true;
+                    // τ- -> μ- + ν̄μ + ντ or hadron
+                    if (Math.random() < 0.5) {
+                        muons.push(new Muon(this.x, this.y));
+                        stats.muons++;
+                    } else {
+                        // hadronize
+                        mesons.push(new Meson(this.x, this.y));
+                    }
+                    neutrinos.push(new Neutrino(this.x + 10, this.y, 'antineutrino'));
+                    neutrinos.push(new Neutrino(this.x - 10, this.y, 'neutrino'));
+                    stats.neutrinos += 2;
+                    return true;
+                }
+                return false;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#f80';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#f80';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('τ-', this.x, this.y - 13);
+            }
+        }
+        
+        // Higgs boson
+        class Higgs {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.life = 100;
+                this.decayed = false;
+                this.pulse = 0;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                this.pulse += 0.2;
+                
+                if (this.life <= 0 && !this.decayed) {
+                    this.decayed = true;
+                    // H -> γγ or bb
+                    if (Math.random() < 0.5) {
+                        photons.push(new Photon(this.x - 10, this.y, this.x - 60, this.y - 60));
+                        photons.push(new Photon(this.x + 10, this.y, this.x + 60, this.y - 60));
+                        stats.photons += 2;
+                    } else {
+                        // Create quark-antiquark pair
+                        const q = new Quark(this.x - 10, this.y, 'b', '-1/3', 'R');
+                        const aq = new Quark(this.x + 10, this.y, 'b', '+1/3', 'B');
+                        q.confined = false;
+                        aq.confined = false;
+                        quarks.push(q);
+                        antiquarks.push(aq);
+                    }
+                    return true;
+                }
+                return false;
+            }
+            
+            draw() {
+                const scale = 1 + Math.sin(this.pulse) * 0.2;
+                ctx.fillStyle = '#f5f';
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#f5f';
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.scale(scale, scale);
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i * Math.PI * 2) / 5 - Math.PI / 2;
+                    const r = i === 0 ? 10 : 6;
+                    ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('H', this.x, this.y - 15);
+            }
+        }
+        
+        // Graviton
+        class Graviton {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                this.vx = Math.cos(angle) * 2;
+                this.vy = Math.sin(angle) * 2;
+                this.life = 150;
+                this.warpPhase = 0;
+                this.active = true;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                this.warpPhase += 0.1;
+                return this.life <= 0;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.warpPhase);
+                
+                ctx.strokeStyle = '#f0f';
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#f0f';
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i * Math.PI) / 3;
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(Math.cos(angle) * 12, Math.sin(angle) * 12);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.restore();
+                
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('G', this.x, this.y - 18);
+            }
+            
+            drawSpacetimeWarp() {
+                const warpRadius = 80 + Math.sin(this.warpPhase) * 10;
+                ctx.strokeStyle = `rgba(255, 0, 255, ${0.1 + 0.05 * Math.sin(this.warpPhase)})`;
+                ctx.lineWidth = 1;
+                for (let r = 20; r < warpRadius; r += 15) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        // Dark Matter particle
+        class DarkMatter {
+            constructor() {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 250 + Math.random() * 100;
+                this.x = centerX + Math.cos(angle) * dist;
+                this.y = centerY + Math.sin(angle) * dist;
+                this.angle = angle;
+                this.orbitRadius = dist;
+                this.orbitSpeed = 0.002 + Math.random() * 0.003;
+                this.accelerating = false;
+                this.accelTimer = 0;
+            }
+            
+            update(gravitonsActive) {
+                this.angle += this.orbitSpeed;
+                
+                if (gravitonsActive && Math.random() < 0.02) {
+                    this.accelerating = true;
+                    this.accelTimer = 30;
+                }
+                
+                if (this.accelerating) {
+                    this.accelTimer--;
+                    const toCenterAngle = Math.atan2(centerY - this.y, centerX - this.x);
+                    this.x += Math.cos(toCenterAngle) * 2;
+                    this.y += Math.sin(toCenterAngle) * 2;
+                    if (this.accelTimer <= 0) {
+                        this.accelerating = false;
+                    }
+                } else {
+                    this.x = centerX + Math.cos(this.angle) * this.orbitRadius;
+                    this.y = centerY + Math.sin(this.angle) * this.orbitRadius;
+                }
+            }
+            
+            draw() {
+                ctx.fillStyle = 'rgba(17, 17, 17, 0.1)';
+                ctx.shadowBlur = 5;
+                ctx.shadowColor = '#111';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                ctx.fillStyle = 'rgba(68, 68, 68, 0.3)';
+                ctx.font = '8px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('χ', this.x, this.y + 3);
+            }
+        }
+        
+        // Meson for hadronization
+        class Meson {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 3;
+                this.vy = (Math.random() - 0.5) * 3;
+                this.life = 150;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                return this.life <= 0;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#fc0';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#fc0';
+                ctx.beginPath();
+                ctx.ellipse(this.x, this.y, 8, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#fff';
+                ctx.font = '9px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('π', this.x, this.y + 3);
+            }
+        }
+        
+        // Initialize atom
+        function initAtom() {
+            // Nucleus
+            protons = [
+                new Nucleon(centerX - 15, centerY, 'proton'),
+                new Nucleon(centerX + 15, centerY, 'proton')
+            ];
+            neutrons = [
+                new Nucleon(centerX, centerY - 15, 'neutron'),
+                new Nucleon(centerX, centerY + 15, 'neutron')
+            ];
+            
+            protons.forEach(p => p.initQuarks());
+            neutrons.forEach(n => n.initQuarks());
+            
+            // Electrons in 8d state initially
+            electrons = [
+                new Electron(centerX + 140, centerY, 8),
+                new Electron(centerX - 140, centerY, 8)
+            ];
+        }
+        
+        const grid = new NeonGrid();
+        initAtom();
+        
+        // Main animation loop
+        function animate() {
+            time++;
+            gridTime++;
+            
+            // Clear canvas with dark background
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Draw neon grid
+            grid.update();
+            grid.draw();
+            
+            // Electron transition logic: 8>4>0>8
+            electronTransitionTime++;
+            if (electronTransitionTime >= electronTransitionDuration && !electronTransitioning) {
+                electronTransitioning = true;
+                const prevState = ELECTRON_STATES[currentElectronStateIdx];
+                currentElectronStateIdx = (currentElectronStateIdx + 1) % ELECTRON_STATES.length;
+                const newState = ELECTRON_STATES[currentElectronStateIdx];
+                
+                electrons.forEach(e => e.setShell(newState));
+                
+                // Emit photon on de-excitation
+                if (newState < prevState) {
+                    const photon = new Photon(centerX, centerY, centerX + 200, centerY - 200);
+                    photons.push(photon);
+                    stats.photons++;
+                    emissionSymbol = '8';
+                    document.getElementById('transition').textContent = '{00 ^8^ 00}';
+                } else {
+                    emissionSymbol = '0';
+                    document.getElementById('transition').textContent = '{00 ^0^ 00}';
+                }
+                
+                document.getElementById('electron-state').textContent = newState + 'd';
+                
+                setTimeout(() => {
+                    electronTransitioning = false;
+                    electronTransitionTime = 0;
+                    document.getElementById('transition').textContent = '{00 ^?^ 00}';
+                }, 1000);
+            }
+            
+            // Update and draw gravitons
+            let gravitonsActive = false;
+            gravitons = gravitons.filter(g => {
+                g.update();
+                g.drawSpacetimeWarp();
+                g.draw();
+                if (g.active) gravitonsActive = true;
+                return g.life > 0;
+            });
+            
+            // Random graviton emission
+            if (Math.random() < 0.0015 && (protons.length + neutrons.length) > 0) {
+                const nucleons = [...protons, ...neutrons];
+                const source = nucleons[Math.floor(Math.random() * nucleons.length)];
+                gravitons.push(new Graviton(source.x, source.y));
+                stats.gravitons++;
+            }
+            
+            // Spawn dark matter when GRAVITONS CREATED > 5
+            if (stats.gravitons > 5 && darkMatterParticles.length < 12 && Math.random() < 0.05) {
+                darkMatterParticles.push(new DarkMatter());
+                stats.darkMatter++;
+            }
+            
+            // Update and draw dark matter
+            darkMatterParticles.forEach(dm => {
+                dm.update(gravitonsActive);
+                dm.draw();
+            });
+            
+            // Strong force - gluon exchange
+            [...protons, ...neutrons].forEach((n1, i, arr) => {
+                n1.strongForceTimer++;
+                if (n1.strongForceTimer > 60 && Math.random() < 0.1) {
+                    n1.strongForceTimer = 0;
+                    const others = arr.filter((_, j) => j !== i);
+                    if (others.length > 0) {
+                        const n2 = others[Math.floor(Math.random() * others.length)];
+                        gluons.push(new Gluon(n1.x, n1.y, n2));
+                        stats.gluons++;
+                    }
+                }
+            });
+            
+            // Update and draw gluons
+            gluons = gluons.filter(g => {
+                const done = g.update();
+                g.draw();
+                return !done;
+            });
+            
+            // Update nucleons
+            [...protons, ...neutrons].forEach(n => {
+                n.update();
+                n.draw();
+            });
+            
+            // Update and draw electrons
+            electrons.forEach(e => {
+                e.update();
+                e.draw();
+            });
+            
+            // Update and draw photons
+            photons = photons.filter(p => {
+                p.update();
+                p.draw();
+                return p.life > 0;
+            });
+            
+            // Update and draw weak bosons
+            weakBosons = weakBosons.filter(wb => {
+                const expired = wb.update();
+                wb.draw();
+                return !expired;
+            });
+            
+            // Update and draw neutrinos
+            neutrinos = neutrinos.filter(n => {
+                const expired = n.update();
+                n.draw();
+                return !expired;
+            });
+            
+            // Update and draw muons
+            muons = muons.filter(m => {
+                const expired = m.update();
+                m.draw();
+                return !expired;
+            });
+            
+            // Update and draw taus
+            taus = taus.filter(t => {
+                const expired = t.update();
+                t.draw();
+                return !expired;
+            });
+            
+            // Update and draw higgs
+            higgs = higgs.filter(h => {
+                const expired = h.update();
+                h.draw();
+                return !expired;
+            });
+            
+            // Update and draw mesons
+            mesons = mesons.filter(m => {
+                const expired = m.update();
+                m.draw();
+                return !expired;
+            });
+            
+            // Update free quarks
+            quarks = quarks.filter(q => {
+                q.update();
+                q.draw();
+                return q.lifetime > 0 && q.x > -50 && q.x < width + 50 && q.y > -50 && q.y < height + 50;
+            });
+            
+            antiquarks = antiquarks.filter(q => {
+                q.update();
+                q.draw();
+                return q.lifetime > 0 && q.x > -50 && q.x < width + 50 && q.y > -50 && q.y < height + 50;
+            });
+            
+            // Update stats display
+            document.getElementById('photon-count').textContent = stats.photons;
+            document.getElementById('gluon-count').textContent = stats.gluons;
+            document.getElementById('weak-count').textContent = stats.weakBosons;
+            document.getElementById('neutrino-count').textContent = stats.neutrinos;
+            document.getElementById('muon-count').textContent = stats.muons;
+            document.getElementById('tau-count').textContent = stats.taus;
+            document.getElementById('higgs-count').textContent = stats.higgs;
+            document.getElementById('graviton-count').textContent = stats.gravitons;
+            document.getElementById('dm-count').textContent = stats.darkMatter;
+            
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+    </script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

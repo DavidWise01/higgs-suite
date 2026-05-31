@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATOM MODEL: QUANTUM GRAVITY + STANDARD MODEL</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        background: #000;
+        font-family: Arial, Helvetica, sans-serif;
+        overflow: hidden;
+        color: #0ff;
+    }
+    #canvas {
+        display: block;
+        background: #000;
+    }
+    #info {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        color: #0ff;
+        font-size: 12px;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 10px;
+        border: 1px solid #0ff;
+        border-radius: 4px;
+        pointer-events: none;
+        z-index: 10;
+    }
+    #info div {
+        margin: 2px 0;
+        text-shadow: 0 0 5px #0ff;
+    }
+    #title {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #0ff;
+        font-size: 18px;
+        font-weight: bold;
+        text-shadow: 0 0 10px #0ff;
+        letter-spacing: 2px;
+        text-align: center;
+    }
+    #subtitle {
+        position: absolute;
+        top: 35px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #ff0;
+        font-size: 14px;
+        text-shadow: 0 0 10px #ff0;
+        letter-spacing: 1px;
+    }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="title">ATOM MODEL: QUANTUM GRAVITY + STANDARD MODEL</div>
+<div id="subtitle">4d &gt;&gt;&gt;&gt; 0d 0.&gt;&gt;&gt; &gt;&gt;&gt;&gt; 8d</div>
+<div id="info">
+    <div id="time">TIME: 0.000s</div>
+    <div id="protons">PROTONS: 1</div>
+    <div id="neutrons">NEUTRONS: 1</div>
+    <div id="electrons">ELECTRONS: 2</div>
+    <div id="photons">PHOTONS: 0</div>
+    <div id="gluons">GLUONS: 0</div>
+    <div id="quarks">QUARKS: 6</div>
+    <div id="antiquarks">ANTIQUARKS: 0</div>
+    <div id="mesons">MESONS: 0</div>
+    <div id="neutrinos">NEUTRINOS CREATED: 0</div>
+    <div id="muons">MUONS CREATED: 0</div>
+    <div id="taus">TAUS CREATED: 0</div>
+    <div id="higgs">HIGGS CREATED: 0</div>
+    <div id="gravitons">GRAVITONS CREATED: 0</div>
+    <div id="transitions">ELECTRON TRANSITIONS: 8</div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let W = window.innerWidth;
+let H = window.innerHeight;
+canvas.width = W;
+canvas.height = H;
+
+window.addEventListener('resize', () => {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W;
+    canvas.height = H;
+});
+
+const CX = () => W / 2;
+const CY = () => H / 2;
+
+// Time management
+let simTime = 0;
+let lastFrameTime = performance.now() / 1000;
+const DT = 0.0001; // physics step
+let accumulator = 0;
+
+// Counters
+let counters = {
+    protons: 1,
+    neutrons: 1,
+    electrons: 2,
+    photons: 0,
+    gluons: 0,
+    quarks: 6,
+    antiquarks: 0,
+    mesons: 0,
+    neutrinos: 0,
+    muons: 0,
+    taus: 0,
+    higgs: 0,
+    gravitons: 0,
+    electronTransitions: 8
+};
+
+// Image handling with fallback
+function createImageHandler(src, color) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.fallbackColor = color;
+    img.loaded = false;
+    img.onerror = function() {
+        this.loaded = false;
+    };
+    img.onload = function() {
+        this.loaded = true;
+    };
+    // Don't actually set src to avoid network requests per requirement
+    // img.src = src;
+    return img;
+}
+
+// Particle base class
+class Particle {
+    constructor(x, y, vx, vy, radius, color, label, outline = null) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.radius = radius;
+        this.color = color;
+        this.label = label;
+        this.outline = outline;
+        this.life = Infinity;
+        this.created = simTime;
+        this.dead = false;
+    }
+
+    update(dt) {
+        this.x += this.vx * dt * 1000;
+        this.y += this.vy * dt * 1000;
+        
+        if (simTime - this.created > this.life) {
+            this.dead = true;
+        }
+    }
+
+    draw(ctx) {
+        ctx.save();
+        
+        // Draw particle
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        
+        if (this.outline) {
+            ctx.strokeStyle = this.outline;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+        
+        // Draw label
+        ctx.fillStyle = '#fff';
+        ctx.font = `${Math.max(10, this.radius)}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.label, this.x, this.y);
+        
+        ctx.restore();
+    }
+}
+
+// Arrays for different particle types
+let nucleons = [];
+let electrons = [];
+let photons = [];
+let gluons = [];
+let quarks = [];
+let antiquarks = [];
+let mesons = [];
+let neutrinos = [];
+let muons = [];
+let taus = [];
+let higgs = [];
+let gravitons = [];
+
+// Initialize nucleus with proton and neutron
+function initNucleus() {
+    // Proton: u u d
+    const proton = new Particle(CX() - 15, CY(), 0, 0, 20, '#f00', 'p+');
+    proton.quarks = ['u', 'u', 'd'];
+    nucleons.push(proton);
+    
+    // Add quarks for proton
+    for (let i = 0; i < 3; i++) {
+        const angle = (i / 3) * Math.PI * 2;
+        const qx = CX() - 15 + Math.cos(angle) * 10;
+        const qy = CY() + Math.sin(angle) * 10;
+        const q = new Particle(qx, qy, 0, 0, 5, '#f80', proton.quarks[i]);
+        quarks.push(q);
+    }
+    
+    // Neutron: u d d
+    const neutron = new Particle(CX() + 15, CY(), 0, 0, 20, '#888', 'n⁰');
+    neutron.quarks = ['u', 'd', 'd'];
+    nucleons.push(neutron);
+    
+    // Add quarks for neutron
+    for (let i = 0; i < 3; i++) {
+        const angle = (i / 3) * Math.PI * 2;
+        const qx = CX() + 15 + Math.cos(angle) * 10;
+        const qy = CY() + Math.sin(angle) * 10;
+        const q = new Particle(qx, qy, 0, 0, 5, '#f80', neutron.quarks[i]);
+        quarks.push(q);
+    }
+}
+
+// Initialize electron shells
+function initElectrons() {
+    // Electron at 8d
+    const e1 = new Particle(CX() + 200, CY(), 0, 1.5, 8, '#00f', 'e-');
+    e1.shell = 8;
+    e1.angle = 0;
+    electrons.push(e1);
+    
+    // Electron at 4d
+    const e2 = new Particle(CX() + 100, CY(), 0, 3, 8, '#00f', 'e-');
+    e2.shell = 4;
+    e2.angle = Math.PI;
+    electrons.push(e2);
+}
+
+// Electron transition logic
+let electronTransitionTimer = 0;
+let transitionState = '8>4'; // 8>4>0>8 cycle
+let gluonEmissionPending = false;
+
+function updateElectrons(dt) {
+    electronTransitionTimer += dt;
+    
+    // Handle electron transitions: 8>4>0>8 cycle
+    electrons.forEach((e, i) => {
+        if (e.shell === 8) {
+            e.angle += dt * 20;
+            e.x = CX() + Math.cos(e.angle) * 200;
+            e.y = CY() + Math.sin(e.angle) * 200;
+            
+            // Transition 8>4
+            if (electronTransitionTimer > 0.005 && transitionState === '8>4') {
+                e.shell = 4;
+                counters.electronTransitions = 4;
+                transitionState = '4>0';
+                
+                // Emit photon {00 ^8^ 00}
+                const photon = new Particle(e.x, e.y, -5, 0, 6, '#ff0', '{00 ^8^ 00}');
+                photon.life = 0.002;
+                photons.push(photon);
+                counters.photons++;
+                gluonEmissionPending = true;
+            }
+        } else if (e.shell === 4) {
+            e.angle += dt * 40;
+            e.x = CX() + Math.cos(e.angle) * 100;
+            e.y = CY() + Math.sin(e.angle) * 100;
+            
+            // Transition 4>0
+            if (electronTransitionTimer > 0.01 && transitionState === '4>0') {
+                e.shell = 0;
+                counters.electronTransitions = 0;
+                transitionState = '0>8';
+                e.x = CX();
+                e.y = CY();
+            }
+        } else if (e.shell === 0) {
+            // Transition 0>8
+            if (electronTransitionTimer > 0.015 && transitionState === '0>8') {
+                e.shell = 8;
+                counters.electronTransitions = 8;
+                transitionState = '8>4';
+                electronTransitionTimer = 0;
+                
+                // Emit gluon
+                if (gluonEmissionPending) {
+                    const gluon = new Particle(CX(), CY(), Math.random() * 10 - 5, Math.random() * 10 - 5, 5, '#0f0', 'g');
+                    gluon.life = 0.001;
+                    gluons.push(gluon);
+                    counters.gluons++;
+                    gluonEmissionPending = false;
+                    
+                    // Create meson from gluon
+                    const meson = new Particle(gluon.x, gluon.y, 0, 0, 7, '#0ff', 'π');
+                    meson.life = 0.003;
+                    mesons.push(meson);
+                    counters.mesons++;
+                    
+                    // Add quark-antiquark pair
+                    const q = new Particle(meson.x - 10, meson.y, -2, 0, 4, '#f0f', 'u');
+                    const aq = new Particle(meson.x + 10, meson.y, 2, 0, 4, '#f0f', 'ū');
+                    quarks.push(q);
+                    antiquarks.push(aq);
+                    counters.quarks++;
+                    counters.antiquarks++;
+                }
+            }
+        }
+    });
+}
+
+// Beta decay: n -> p + e- + ν̅e
+let betaDecayTimer = 0;
+function handleBetaDecay(dt) {
+    betaDecayTimer += dt;
+    
+    if (betaDecayTimer > 0.02) {
+        const neutron = nucleons.find(n => n.label === 'n⁰');
+        if (neutron) {
+            // Convert neutron to proton
+            neutron.label = 'p+';
+            neutron.color = '#f00';
+            neutron.quarks = ['u', 'u', 'd'];
+            
+            // Emit electron
+            const e = new Particle(neutron.x + 30, neutron.y, 5, -2, 8, '#00f', 'e-');
+            electrons.push(e);
+            counters.electrons++;
+            
+            // Emit antineutrino
+            const nu = new Particle(neutron.x - 30, neutron.y, -5, -2, 6, '#aaa', 'ν̅e');
+            nu.life = 0.01;
+            neutrinos.push(nu);
+            counters.neutrinos++;
+            
+            counters.protons++;
+            counters.neutrons--;
+        }
+        betaDecayTimer = 0;
+    }
+}
+
+// Muon decay: μ- -> e- + ν̅e + νμ
+let muonSpawnTimer = 0;
+function handleMuonPhysics(dt) {
+    muonSpawnTimer += dt;
+    
+    // Spawn muon
+    if (muonSpawnTimer > 0.03 && muons.length < 1) {
+        const mu = new Particle(CX() + 150, CY() - 150, -3, 1, 10, '#f0f', 'μ-');
+        mu.life = 0.0022; // muon lifetime
+        muons.push(mu);
+        counters.muons++;
+        muonSpawnTimer = 0;
+    }
+    
+    // Muon decay
+    muons.forEach((mu, i) => {
+        if (simTime - mu.created > mu.life) {
+            // Decay products
+            const e = new Particle(mu.x, mu.y, 4, -4, 8, '#00f', 'e-');
+            electrons.push(e);
+            counters.electrons++;
+            
+            const nue = new Particle(mu.x + 20, mu.y, 5, -3, 6, '#aaa', 'ν̅e');
+            nue.life = 0.01;
+            neutrinos.push(nue);
+            counters.neutrinos++;
+            
+            const numu = new Particle(mu.x - 20, mu.y, -5, -3, 6, '#aaa', 'νμ');
+            numu.life = 0.01;
+            neutrinos.push(numu);
+            counters.neutrinos++;
+            
+            muons.splice(i, 1);
+        }
+    });
+}
+
+// Tau decay: τ- -> μ- + ν̅τ + νμ
+let tauSpawnTimer = 0;
+function handleTauPhysics(dt) {
+    tauSpawnTimer += dt;
+    
+    // Spawn tau
+    if (tauSpawnTimer > 0.05 && taus.length < 1) {
+        const tau = new Particle(CX() - 150, CY() - 150, 3, 1, 12, '#ff8', 'τ-');
+        tau.life = 0.00029; // tau lifetime
+        taus.push(tau);
+        counters.taus++;
+        tauSpawnTimer = 0;
+    }
+    
+    // Tau decay
+    taus.forEach((tau, i) => {
+        if (simTime - tau.created > tau.life) {
+            // Decay products
+            const mu = new Particle(tau.x, tau.y, 3, -3, 10, '#f0f', 'μ-');
+            mu.life = 0.0022;
+            muons.push(mu);
+            counters.muons++;
+            
+            const nutau = new Particle(tau.x + 20, tau.y, 4, -2, 6, '#aaa', 'ν̅τ');
+            nutau.life = 0.01;
+            neutrinos.push(nutau);
+            counters.neutrinos++;
+            
+            const numu = new Particle(tau.x - 20, tau.y, -4, -2, 6, '#aaa', 'νμ');
+            numu.life = 0.01;
+            neutrinos.push(numu);
+            counters.neutrinos++;
+            
+            taus.splice(i, 1);
+        }
+    });
+}
+
+// Higgs mechanism
+let higgsSpawnTimer = 0;
+function handleHiggsPhysics(dt) {
+    higgsSpawnTimer += dt;
+    
+    // Spawn Higgs when enough energy
+    if (higgsSpawnTimer > 0.04 && higgs.length < 1) {
+        const h = new Particle(CX(), CY() - 100, 0, 0, 15, '#ff0', 'H');
+        h.life = 0.00156; // Higgs lifetime
+        higgs.push(h);
+        counters.higgs++;
+        higgsSpawnTimer = 0;
+    }
+    
+    // Higgs decay
+    higgs.forEach((h, i) => {
+        if (simTime - h.created > h.life) {
+            // Decay to two photons or ZZ
+            if (Math.random() > 0.5) {
+                const p1 = new Particle(h.x - 20, h.y, -5, 0, 6, '#ff0', 'γ');
+                p1.life = 0.002;
+                const p2 = new Particle(h.x + 20, h.y, 5, 0, 6, '#ff0', 'γ');
+                p2.life = 0.002;
+                photons.push(p1, p2);
+                counters.photons += 2;
+            }
+            higgs.splice(i, 1);
+        }
+    });
+}
+
+// Graviton physics
+let gravitonSpawnTimer = 0;
+function handleGravitonPhysics(dt) {
+    // Spawn graviton when HIGGS CREATED > 10
+    if (counters.higgs > 10 && gravitons.length === 0) {
+        const g = new Particle(CX(), CY(), 0, 0, 8, '#000000', 'GRAVITON G', '#fff');
+        g.life = 0.001; // 0.001 seconds simulated time
+        gravitons.push(g);
+        counters.gravitons++;
+    }
+    
+    // Remove expired gravitons
+    gravitons.forEach((g, i) => {
+        if (simTime - g.created > g.life) {
+            gravitons.splice(i, 1);
+        }
+    });
+}
+
+// Draw neon grid with spacetime warp
+function drawGrid() {
+    const gridSize = 40;
+    const hasGraviton = gravitons.length > 0;
+    const warpStrength = hasGraviton ? 20 : 0;
+    const warpFreq = 0.02;
+    
+    ctx.strokeStyle = hasGraviton ? '#0f8' : '#0ff';
+    ctx.lineWidth = 1;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = hasGraviton ? '#0f8' : '#0ff';
+    
+    // Vertical lines
+    for (let x = 0; x < W; x += gridSize) {
+        ctx.beginPath();
+        for (let y = 0; y < H; y += 5) {
+            let xOffset = 0;
+            if (hasGraviton) {
+                const dist = Math.sqrt((x - CX()) ** 2 + (y - CY()) ** 2);
+                xOffset = Math.sin(dist * warpFreq - simTime * 50) * warpStrength * Math.exp(-dist / 200);
+            }
+            if (y === 0) ctx.moveTo(x + xOffset, y);
+            else ctx.lineTo(x + xOffset, y);
+        }
+        ctx.stroke();
+    }
+    
+    // Horizontal lines
+    for (let y = 0; y < H; y += gridSize) {
+        ctx.beginPath();
+        for (let x = 0; x < W; x += 5) {
+            let yOffset = 0;
+            if (hasGraviton) {
+                const dist = Math.sqrt((x - CX()) ** 2 + (y - CY()) ** 2);
+                yOffset = Math.sin(dist * warpFreq - simTime * 50) * warpStrength * Math.exp(-dist / 200);
+            }
+            if (x === 0) ctx.moveTo(x, y + yOffset);
+            else ctx.lineTo(x, y + yOffset);
+        }
+        ctx.stroke();
+    }
+    
+    ctx.shadowBlur = 0;
+}
+
+// Update all particle arrays
+function updateParticles(dt) {
+    const allParticles = [nucleons, electrons, photons, gluons, quarks, antiquarks, mesons, neutrinos, muons, taus, higgs, gravitons];
+    
+    allParticles.forEach(arr => {
+        for (let i = arr.length - 1; i >= 0; i--) {
+            arr[i].update(dt);
+            if (arr[i].dead) {
+                arr.splice(i, 1);
+            }
+        }
+    });
+}
+
+// Draw all particles
+function drawParticles() {
+    const allParticles = [gluons, photons, quarks, antiquarks, mesons, neutrinos, nucleons, muons, taus, higgs, gravitons, electrons];
+    
+    allParticles.forEach(arr => {
+        arr.forEach(p => p.draw(ctx));
+    });
+}
+
+// Update UI counters
+function updateUI() {
+    document.getElementById('time').textContent = `TIME: ${simTime.toFixed(3)}s`;
+    document.getElementById('protons').textContent = `PROTONS: ${counters.protons}`;
+    document.getElementById('neutrons').textContent = `NEUTRONS: ${counters.neutrons}`;
+    document.getElementById('electrons').textContent = `ELECTRONS: ${counters.electrons}`;
+    document.getElementById('photons').textContent = `PHOTONS: ${counters.photons}`;
+    document.getElementById('gluons').textContent = `GLUONS: ${counters.gluons}`;
+    document.getElementById('quarks').textContent = `QUARKS: ${counters.quarks}`;
+    document.getElementById('antiquarks').textContent = `ANTIQUARKS: ${counters.antiquarks}`;
+    document.getElementById('mesons').textContent = `MESONS: ${counters.mesons}`;
+    document.getElementById('neutrinos').textContent = `NEUTRINOS CREATED: ${counters.neutrinos}`;
+    document.getElementById('muons').textContent = `MUONS CREATED: ${counters.muons}`;
+    document.getElementById('taus').textContent = `TAUS CREATED: ${counters.taus}`;
+    document.getElementById('higgs').textContent = `HIGGS CREATED: ${counters.higgs}`;
+    document.getElementById('gravitons').textContent = `GRAVITONS CREATED: ${counters.gravitons}`;
+    document.getElementById('transitions').textContent = `ELECTRON TRANSITIONS: ${counters.electronTransitions}`;
+}
+
+// Main loop
+function animate() {
+    const now = performance.now() / 1000;
+    const frameTime = now - lastFrameTime;
+    lastFrameTime = now;
+    
+    accumulator += Math.min(frameTime, 0.1);
+    
+    while (accumulator >= DT) {
+        simTime += DT;
+        accumulator -= DT;
+        
+        updateElectrons(DT);
+        handleBetaDecay(DT);
+        handleMuonPhysics(DT);
+        handleTauPhysics(DT);
+        handleHiggsPhysics(DT);
+        handleGravitonPhysics(DT);
+        updateParticles(DT);
+    }
+    
+    // Render
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    
+    drawGrid();
+    drawParticles();
+    updateUI();
+    
+    requestAnimationFrame(animate);
+}
+
+// Initialize
+initNucleus();
+initElectrons();
+animate();
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

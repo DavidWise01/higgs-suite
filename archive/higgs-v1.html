@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATOM MODEL: HIGGS FIELD + FULL STANDARD MODEL</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Courier New', monospace;
+        background: #000;
+        color: #0ff;
+        overflow: hidden;
+        user-select: none;
+    }
+    
+    #canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        background: #000;
+    }
+    
+    .hud {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid #0ff;
+        padding: 10px;
+        font-size: 11px;
+        line-height: 1.6;
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        backdrop-filter: blur(5px);
+        max-width: 320px;
+        max-height: 95vh;
+        overflow-y: auto;
+    }
+    
+    .hud h1 {
+        font-size: 12px;
+        color: #fff;
+        margin-bottom: 8px;
+        text-shadow: 0 0 10px #0ff;
+        border-bottom: 1px solid #0ff;
+        padding-bottom: 5px;
+    }
+    
+    .hud h2 {
+        font-size: 11px;
+        color: #ff0;
+        margin-top: 8px;
+        margin-bottom: 4px;
+    }
+    
+    .counter {
+        display: flex;
+        justify-content: space-between;
+        margin: 2px 0;
+    }
+    
+    .counter span:first-child {
+        color: #0ff;
+    }
+    
+    .counter span:last-child {
+        color: #fff;
+        font-weight: bold;
+    }
+    
+    .controls {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid #0ff;
+        padding: 8px;
+        font-size: 10px;
+        color: #0ff;
+    }
+    
+    .legend {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid #0ff;
+        padding: 10px;
+        font-size: 10px;
+        line-height: 1.5;
+        max-width: 200px;
+    }
+    
+    .legend h2 {
+        font-size: 11px;
+        color: #ff0;
+        margin-bottom: 5px;
+    }
+    
+    .legend-item {
+        margin: 3px 0;
+    }
+    
+    .dim-text {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        font-size: 14px;
+        color: #fff;
+        text-shadow: 0 0 15px #0ff, 0 0 30px #f0f;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid #0ff;
+        padding: 8px 12px;
+        letter-spacing: 2px;
+    }
+</style>
+</head>
+<body>
+    <!-- Preload all PNGs as hidden images - container URLs resolved server-side -->
+    <img id="tex0" src="container:///mnt/data/bitplane_7_msb.png" hidden>
+    <img id="tex1" src="container:///mnt/data/sgxtzk8ae62h1.png" hidden>
+    <img id="tex2" src="container:///mnt/data/rgiskard_black_and_grey_realistic_noir_hints_of_purple_last_u_e7b140bd-bbd3-4523-94f6-3a870431e1be_1.png" hidden>
+    <img id="tex3" src="container:///mnt/data/rgiskard_realistic_punk_neon_green_Toph_1500s_--ar_169_--prof_abd593c2-2df9-4768-98e0-b8668aff5f17_3.png" hidden>
+    <img id="tex4" src="container:///mnt/data/rgiskard_the_backdrop_should_be_more_vibrant_the_honey_badger_0b672d7a-ba03-4814-8473-3d20b876133a_3.png" hidden>
+    <img id="tex5" src="container:///mnt/data/rgiskard_vector_design_of_an_illustration_for_the_movie_honey_8532d442-dd84-4e47-b91d-4658f20c8892_3.png" hidden>
+    <img id="tex6" src="container:///mnt/data/THE_PURPLE_BOOK_COVER.png" hidden>
+    <img id="tex7" src="container:///mnt/data/mimzy_avatar.png" hidden>
+    <img id="tex8" src="container:///mnt/data/mimzy_avatar.png" hidden>
+
+    <canvas id="canvas"></canvas>
+    
+    <div class="hud">
+        <h1>ATOM MODEL: HIGGS FIELD + FULL STANDARD MODEL</h1>
+        <h2>NUCLEONS</h2>
+        <div class="counter"><span>PROTONS:</span><span id="protonCount">0</span></div>
+        <div class="counter"><span>NEUTRONS:</span><span id="neutronCount">0</span></div>
+        <div class="counter"><span>QUARKS (u):</span><span id="upQuarkCount">0</span></div>
+        <div class="counter"><span>QUARKS (d):</span><span id="downQuarkCount">0</span></div>
+        <div class="counter"><span>ANTIQUARKS:</span><span id="antiQuarkCount">0</span></div>
+        
+        <h2>LEPTONS</h2>
+        <div class="counter"><span>ELECTRONS:</span><span id="electronCount">0</span></div>
+        <div class="counter"><span>ELECTRON SHELL:</span><span id="electronShell">8</span></div>
+        <div class="counter"><span>MUONS:</span><span id="muonCount">0</span></div>
+        <div class="counter"><span>TAUS:</span><span id="tauCount">0</span></div>
+        <div class="counter"><span>NEUTRINOS:</span><span id="neutrinoCount">0</span></div>
+        
+        <h2>BOSONS</h2>
+        <div class="counter"><span>PHOTONS EMITTED:</span><span id="photonCount">0</span></div>
+        <div class="counter"><span>GLUON EXCHANGES:</span><span id="gluonCount">0</span></div>
+        <div class="counter"><span>MESONS:</span><span id="mesonCount">0</span></div>
+        <div class="counter"><span>HIGGS CREATED:</span><span id="higgsCount">0</span></div>
+        <div class="counter"><span>HIGGS DECAYS:</span><span id="higgsDecayCount">0</span></div>
+        
+        <h2>DECAYS</h2>
+        <div class="counter"><span>BETA DECAYS:</span><span id="betaDecayCount">0</span></div>
+        <div class="counter"><span>MUON DECAYS:</span><span id="muonDecayCount">0</span></div>
+        <div class="counter"><span>TAU DECAYS:</span><span id="tauDecayCount">0</span></div>
+        
+        <h2>FIELD</h2>
+        <div class="counter"><span>HIGGS FIELD:</span><span id="higgsField">OFF</span></div>
+        <div class="counter"><span>SIM TIME:</span><span id="simTime">0.000s</span></div>
+    </div>
+    
+    <div class="legend">
+        <h2>PARTICLES</h2>
+        <div class="legend-item" style="color:#f00">■ PROTON (uud)</div>
+        <div class="legend-item" style="color:#00f">■ NEUTRON (udd)</div>
+        <div class="legend-item" style="color:#0ff">● ELECTRON e⁻</div>
+        <div class="legend-item" style="color:#f0f">● MUON μ⁻</div>
+        <div class="legend-item" style="color:#ff0">● TAU τ⁻</div>
+        <div class="legend-item" style="color:#fff">○ NEUTRINO ν</div>
+        <div class="legend-item" style="color:#ff0">⚡ PHOTON γ {00 ^8^ 00}</div>
+        <div class="legend-item" style="color:#0f0">≈ GLUON g</div>
+        <div class="legend-item" style="color:#f80">◆ MESON q̄q</div>
+        <div class="legend-item" style="color:#fff">● HIGGS H</div>
+        <div class="legend-item" style="color:#f0a">▲ QUARK u</div>
+        <div class="legend-item" style="color:#0af">▼ QUARK d</div>
+    </div>
+    
+    <div class="controls">
+        [SPACE] Pause | [R] Reset | [H] Spawn Higgs | [G] Gluon Burst
+    </div>
+    
+    <div class="dim-text">4d >>>> 0d 0.>>>>> >>>> 8d</div>
+
+<script>
+(function() {
+    'use strict';
+    
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+    
+    window.addEventListener('resize', () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+    });
+    
+    // Simulation constants
+    const DT = 0.016; // 16ms timestep
+    const HIGGS_LIFETIME = 0.016; // 1.6×10^-22s simulated
+    const HIGGS_THRESHOLD = 500;
+    const MUON_LIFETIME = 2.2; // microseconds scaled
+    const TAU_LIFETIME = 0.3; // scaled
+    
+    // State
+    let simTime = 0;
+    let paused = false;
+    let higgsFieldActive = false;
+    let higgsFieldTime = 0;
+    
+    // Counters
+    let counters = {
+        protons: 0,
+        neutrons: 0,
+        upQuarks: 0,
+        downQuarks: 0,
+        antiQuarks: 0,
+        electrons: 0,
+        muons: 0,
+        taus: 0,
+        neutrinos: 0,
+        photons: 0,
+        gluons: 0,
+        mesons: 0,
+        higgsCreated: 0,
+        higgsDecays: 0,
+        betaDecays: 0,
+        muonDecays: 0,
+        tauDecays: 0,
+        electronShell: 8
+    };
+    
+    // Particle arrays
+    let protons = [];
+    let neutrons = [];
+    let electrons = [];
+    let muons = [];
+    let taus = [];
+    let neutrinos = [];
+    let photons = [];
+    let gluons = [];
+    let mesons = [];
+    let quarks = [];
+    let higgsParticles = [];
+    
+    // Preloaded textures from DOM
+    const textures = [];
+    for (let i = 0; i < 9; i++) {
+        const img = document.getElementById('tex' + i);
+        textures.push(img);
+    }
+    
+    // Particle class
+    class Particle {
+        constructor(x, y, type, color, size, vx = 0, vy = 0) {
+            this.x = x;
+            this.y = y;
+            this.type = type;
+            this.color = color;
+            this.size = size;
+            this.vx = vx;
+            this.vy = vy;
+            this.life = 0;
+            this.maxLife = Infinity;
+            this.mass = 1;
+            this.decayParticles = [];
+            this.textureIdx = Math.floor(Math.random() * textures.length);
+            this.angle = 0;
+            this.spin = (Math.random() - 0.5) * 0.2;
+        }
+        
+        update(dt) {
+            this.x += this.vx * dt * 60;
+            this.y += this.vy * dt * 60;
+            this.life += dt;
+            this.angle += this.spin;
+            
+            // Wrap around edges
+            if (this.x < -50) this.x = width + 50;
+            if (this.x > width + 50) this.x = -50;
+            if (this.y < -50) this.y = height + 50;
+            if (this.y > height + 50) this.y = -50;
+            
+            // Decay check
+            if (this.life > this.maxLife) {
+                return false;
+            }
+            return true;
+        }
+        
+        draw(ctx) {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            
+            // Glow effect for Higgs field
+            let glowBoost = 1;
+            if (higgsFieldActive && (this.type === 'electron' || this.type === 'muon' || this.type === 'tau')) {
+                glowBoost = 3;
+                ctx.shadowBlur = 20 * glowBoost;
+                ctx.shadowColor = this.color;
+            }
+            
+            // Draw particle
+            ctx.fillStyle = this.color;
+            ctx.strokeStyle = this.color;
+            ctx.lineWidth = 2;
+            
+            if (this.type === 'proton' || this.type === 'neutron') {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            } else if (this.type === 'electron' || this.type === 'muon' || this.type === 'tau' || this.type === 'neutrino') {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 0.3;
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size * 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            } else if (this.type === 'photon') {
+                ctx.strokeStyle = '#ff0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = -this.size; i <= this.size; i += 2) {
+                    let y = Math.sin(i * 0.5 + this.life * 10) * 3;
+                    if (i === -this.size) ctx.moveTo(i, y);
+                    else ctx.lineTo(i, y);
+                }
+                ctx.stroke();
+            } else if (this.type === 'gluon') {
+                ctx.strokeStyle = '#0f0';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([2, 2]);
+                ctx.beginPath();
+                ctx.moveTo(-this.size, 0);
+                ctx.lineTo(this.size, 0);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (this.type === 'higgs') {
+                ctx.shadowBlur = 30;
+                ctx.shadowColor = '#fff';
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                // Inner core
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (this.type === 'quark' || this.type === 'antiquark') {
+                if (this.color.includes('f0a')) { // up
+                    ctx.beginPath();
+                    ctx.moveTo(0, -this.size);
+                    ctx.lineTo(-this.size, this.size);
+                    ctx.lineTo(this.size, this.size);
+                    ctx.closePath();
+                    ctx.fill();
+                } else { // down
+                    ctx.beginPath();
+                    ctx.moveTo(0, this.size);
+                    ctx.lineTo(-this.size, -this.size);
+                    ctx.lineTo(this.size, -this.size);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            } else if (this.type === 'meson') {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(-this.size, 0);
+                ctx.lineTo(0, -this.size);
+                ctx.lineTo(this.size, 0);
+                ctx.lineTo(0, this.size);
+                ctx.closePath();
+                ctx.fill();
+            }
+            
+            // Label
+            if (this.type === 'higgs') {
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 8px monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('H', 0, 0);
+            } else if (this.type === 'photon') {
+                ctx.fillStyle = '#ff0';
+                ctx.font = '6px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('{00 ^8^ 00}', 0, this.size + 8);
+            }
+            
+            ctx.restore();
+        }
+    }
+    
+    // Nucleus at center
+    let nucleusX = width / 2;
+    let nucleusY = height / 2;
+    let nucleusRadius = 60;
+    
+    function initAtom() {
+        // Clear all
+        protons = [];
+        neutrons = [];
+        electrons = [];
+        muons = [];
+        taus = [];
+        neutrinos = [];
+        photons = [];
+        gluons = [];
+        mesons = [];
+        quarks = [];
+        higgsParticles = [];
+        
+        // Create nucleus: 2 protons, 2 neutrons for Helium-like
+        for (let i = 0; i < 2; i++) {
+            let angle = (Math.PI * 2 * i) / 2;
+            let r = 20;
+            protons.push(new Particle(
+                nucleusX + Math.cos(angle) * r,
+                nucleusY + Math.sin(angle) * r,
+                'proton', '#f00', 12
+            ));
+            
+            // Proton quarks: uud
+            quarks.push(new Particle(protons[i].x - 5, protons[i].y - 5, 'quark', '#f0a', 4));
+            quarks.push(new Particle(protons[i].x + 5, protons[i].y - 5, 'quark', '#f0a', 4));
+            quarks.push(new Particle(protons[i].x, protons[i].y + 5, 'quark', '#0af', 4));
+            counters.upQuarks += 2;
+            counters.downQuarks += 1;
+        }
+        counters.protons = 2;
+        
+        for (let i = 0; i < 2; i++) {
+            let angle = (Math.PI * 2 * i) / 2 + Math.PI / 2;
+            let r = 20;
+            neutrons.push(new Particle(
+                nucleusX + Math.cos(angle) * r,
+                nucleusY + Math.sin(angle) * r,
+                'neutron', '#00f', 12
+            ));
+            
+            // Neutron quarks: udd
+            quarks.push(new Particle(neutrons[i].x - 5, neutrons[i].y - 5, 'quark', '#f0a', 4));
+            quarks.push(new Particle(neutrons[i].x + 5, neutrons[i].y - 5, 'quark', '#0af', 4));
+            quarks.push(new Particle(neutrons[i].x, neutrons[i].y + 5, 'quark', '#0af', 4));
+            counters.upQuarks += 1;
+            counters.downQuarks += 2;
+        }
+        counters.neutrons = 2;
+        
+        // Electrons: start at shell 8
+        counters.electronShell = 8;
+        for (let i = 0; i < 8; i++) {
+            let angle = (Math.PI * 2 * i) / 8;
+            let r = 120;
+            let vx = -Math.sin(angle) * 2;
+            let vy = Math.cos(angle) * 2;
+            electrons.push(new Particle(
+                nucleusX + Math.cos(angle) * r,
+                nucleusY + Math.sin(angle) * r,
+                'electron', '#0ff', 6, vx, vy
+            ));
+        }
+        counters.electrons = 8;
+        
+        // Add one muon and one tau
+        muons.push(new Particle(width * 0.2, height * 0.3, 'muon', '#f0f', 8, 1, 0.5));
+        muons[0].maxLife = MUON_LIFETIME;
+        counters.muons = 1;
+        
+        taus.push(new Particle(width * 0.8, height * 0.3, 'tau', '#ff0', 10, -1, 0.5));
+        taus[0].maxLife = TAU_LIFETIME;
+        counters.taus = 1;
+        
+        // Reset counters
+        Object.keys(counters).forEach(k => {
+            if (!['protons', 'neutrons', 'upQuarks', 'downQuarks', 'electrons', 'muons', 'taus', 'electronShell'].includes(k)) {
+                counters[k] = 0;
+            }
+        });
+    }
+    
+    function spawnHiggs() {
+        let higgs = new Particle(nucleusX, nucleusY, 'higgs', '#FFFFFF', 15, 0, 0);
+        higgs.maxLife = HIGGS_LIFETIME;
+        higgsParticles.push(higgs);
+        counters.higgsCreated++;
+        higgsFieldActive = true;
+        higgsFieldTime = 0.5; // Glow lasts 0.5s
+    }
+    
+    function decayHiggs(higgs) {
+        // Higgs -> γγ, two photons in opposite directions
+        let angle = Math.random() * Math.PI * 2;
+        for (let i = 0; i < 2; i++) {
+            let a = angle + i * Math.PI;
+            let p = new Particle(
+                higgs.x, higgs.y,
+                'photon', '#ff0', 8,
+                Math.cos(a) * 4, Math.sin(a) * 4
+            );
+            p.maxLife = 3;
+            photons.push(p);
+            counters.photons++;
+        }
+        counters.higgsDecays++;
+    }
+    
+    function electronTransition() {
+        if (electrons.length === 0) return;
+        
+        // 8>4>0>8 cycle
+        if (counters.electronShell === 8) {
+            counters.electronShell = 4;
+            // Emit photon
+            let e = electrons[0];
+            let p = new Particle(e.x, e.y, 'photon', '#ff0', 8, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4);
+            p.maxLife = 3;
+            photons.push(p);
+            counters.photons++;
+            // Move electrons inward
+            electrons.forEach((e, i) => {
+                if (i < 4) {
+                    let angle = Math.atan2(e.y - nucleusY, e.x - nucleusX);
+                    e.x = nucleusX + Math.cos(angle) * 80;
+                    e.y = nucleusY + Math.sin(angle) * 80;
+                }
+            });
+            electrons = electrons.slice(0, 4);
+            counters.electrons = 4;
+        } else if (counters.electronShell === 4) {
+            counters.electronShell = 0;
+            // Emit photon
+            if (electrons.length > 0) {
+                let e = electrons[0];
+                let p = new Particle(e.x, e.y, 'photon', '#ff0', 8, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4);
+                p.maxLife = 3;
+                photons.push(p);
+                counters.photons++;
+            }
+            electrons = [];
+            counters.electrons = 0;
+        } else if (counters.electronShell === 0) {
+            counters.electronShell = 8;
+            // Re-emit electrons
+            for (let i = 0; i < 8; i++) {
+                let angle = (Math.PI * 2 * i) / 8;
+                let r = 120;
+                let vx = -Math.sin(angle) * 2;
+                let vy = Math.cos(angle) * 2;
+                electrons.push(new Particle(
+                    nucleusX + Math.cos(angle) * r,
+                    nucleusY + Math.sin(angle) * r,
+                    'electron', '#0ff', 6, vx, vy
+                ));
+            }
+            counters.electrons = 8;
+        }
+    }
+    
+    function betaDecay() {
+        if (neutrons.length === 0 || Math.random() > 0.01) return;
+        
+        // n -> p + e- + ν̄e
+        let n = neutrons.pop();
+        counters.neutrons--;
+        
+        // Create proton
+        protons.push(new Particle(n.x, n.y, 'proton', '#f00', 12));
+        counters.protons++;
+        counters.betaDecays++;
+        
+        // Emit electron
+        let e = new Particle(n.x, n.y, 'electron', '#0ff', 6, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
+        electrons.push(e);
+        counters.electrons++;
+        
+        // Emit antineutrino
+        let nu = new Particle(n.x, n.y, 'neutrino', '#fff', 3, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
+        nu.maxLife = 5;
+        neutrinos.push(nu);
+        counters.neutrinos++;
+        
+        // Update quarks: udd -> uud
+        counters.downQuarks--;
+        counters.upQuarks++;
+    }
+    
+    function muonDecay() {
+        for (let i = muons.length - 1; i >= 0; i--) {
+            let m = muons[i];
+            if (m.life >= m.maxLife) {
+                // μ- -> e- + ν̄e + νμ
+                electrons.push(new Particle(m.x, m.y, 'electron', '#0ff', 6, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3));
+                neutrinos.push(new Particle(m.x, m.y, 'neutrino', '#fff', 3, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4));
+                neutrinos.push(new Particle(m.x, m.y, 'neutrino', '#fff', 3, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4));
+                counters.electrons++;
+                counters.neutrinos += 2;
+                counters.muonDecays++;
+                counters.muons--;
+                muons.splice(i, 1);
+                
+                // Spawn new muon elsewhere
+                muons.push(new Particle(
+                    Math.random() * width, 
+                    Math.random() * height * 0.5, 
+                    'muon', '#f0f', 8, 
+                    (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2
+                ));
+                muons[muons.length - 1].maxLife = MUON_LIFETIME;
+                counters.muons++;
+            }
+        }
+    }
+    
+    function tauDecay() {
+        for (let i = taus.length - 1; i >= 0; i--) {
+            let t = taus[i];
+            if (t.life >= t.maxLife) {
+                // τ- -> μ- + ν̄μ + ντ or hadrons
+                if (Math.random() < 0.5) {
+                    muons.push(new Particle(t.x, t.y, 'muon', '#f0f', 8, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2));
+                    muons[muons.length - 1].maxLife = MUON_LIFETIME;
+                    counters.muons++;
+                } else {
+                    // Create meson
+                    mesons.push(new Particle(t.x, t.y, 'meson', '#f80', 6, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3));
+                    mesons[mesons.length - 1].maxLife = 1;
+                    counters.mesons++;
+                    quarks.push(new Particle(t.x - 3, t.y, 'quark', '#f0a', 4));
+                    quarks.push(new Particle(t.x + 3, t.y, 'antiquark', '#0af', 4));
+                    counters.antiQuarks++;
+                    counters.upQuarks++;
+                }
+                neutrinos.push(new Particle(t.x, t.y, 'neutrino', '#fff', 3, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4));
+                neutrinos.push(new Particle(t.x, t.y, 'neutrino', '#fff', 3, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4));
+                counters.neutrinos += 2;
+                counters.tauDecays++;
+                counters.taus--;
+                taus.splice(i, 1);
+                
+                // Spawn new tau
+                taus.push(new Particle(
+                    Math.random() * width, 
+                    Math.random() * height * 0.5, 
+                    'tau', '#ff0', 10, 
+                    (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2
+                ));
+                taus[taus.length - 1].maxLife = TAU_LIFETIME;
+                counters.taus++;
+            }
+        }
+    }
+    
+    function gluonExchange() {
+        if (protons.length + neutrons.length < 2) return;
+        
+        // Random gluon between nucleons
+        let nucleons = [...protons, ...neutrons];
+        let a = nucleons[Math.floor(Math.random() * nucleons.length)];
+        let b = nucleons[Math.floor(Math.random() * nucleons.length)];
+        if (a === b) return;
+        
+        let g = new Particle(a.x, a.y, 'gluon', '#0f0', 15, 0, 0);
+        g.target = b;
+        g.maxLife = 0.3;
+        gluons.push(g);
+        counters.gluons++;
+    }
+    
+    function updateGluons(dt) {
+        for (let i = gluons.length - 1; i >= 0; i--) {
+            let g = gluons[i];
+            g.life += dt;
+            if (g.life > g.maxLife || !g.target) {
+                gluons.splice(i, 1);
+            } else {
+                // Move toward target
+                let dx = g.target.x - g.x;
+                let dy = g.target.y - g.y;
+                g.x += dx * dt * 5;
+                g.y += dy * dt * 5;
+            }
+        }
+    }
+    
+    function drawGrid() {
+        ctx.strokeStyle = 'rgba(0, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
+        let gridSize = 40;
+        
+        for (let x = 0; x < width; x += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+        }
+        
+        for (let y = 0; y < height; y += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+        }
+        
+        // Neon accent lines
+        ctx.strokeStyle = 'rgba(255, 0, 255, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, height / 2);
+        ctx.lineTo(width, height / 2);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(width / 2, 0);
+        ctx.lineTo(width / 2, height);
+        ctx.stroke();
+    }
+    
+    function drawNucleus() {
+        ctx.save();
+        ctx.translate(nucleusX, nucleusY);
+        
+        // Nucleus glow
+        let gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, nucleusRadius);
+        gradient.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+        gradient.addColorStop(0.5, 'rgba(255, 0, 255, 0.1)');
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(0, 0, nucleusRadius, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Orbital paths
+        ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        for (let r = 80; r <= 120; r += 40) {
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        
+        ctx.restore();
+    }
+    
+    function updateHUD() {
+        document.getElementById('protonCount').textContent = counters.protons;
+        document.getElementById('neutronCount').textContent = counters.neutrons;
+        document.getElementById('upQuarkCount').textContent = counters.upQuarks;
+        document.getElementById('downQuarkCount').textContent = counters.downQuarks;
+        document.getElementById('antiQuarkCount').textContent = counters.antiQuarks;
+        document.getElementById('electronCount').textContent = counters.electrons;
+        document.getElementById('electronShell').textContent = counters.electronShell;
+        document.getElementById('muonCount').textContent = counters.muons;
+        document.getElementById('tauCount').textContent = counters.taus;
+        document.getElementById('neutrinoCount').textContent = counters.neutrinos;
+        document.getElementById('photonCount').textContent = counters.photons;
+        document.getElementById('gluonCount').textContent = counters.gluons;
+        document.getElementById('mesonCount').textContent = counters.mesons;
+        document.getElementById('higgsCount').textContent = counters.higgsCreated;
+        document.getElementById('higgsDecayCount').textContent = counters.higgsDecays;
+        document.getElementById('betaDecayCount').textContent = counters.betaDecays;
+        document.getElementById('muonDecayCount').textContent = counters.muonDecays;
+        document.getElementById('tauDecayCount').textContent = counters.tauDecays;
+        document.getElementById('higgsField').textContent = higgsFieldActive ? 'ACTIVE' : 'OFF';
+        document.getElementById('higgsField').style.color = higgsFieldActive ? '#fff' : '#0ff';
+        document.getElementById('simTime').textContent = simTime.toFixed(3) + 's';
+    }
+    
+    let lastElectronTransition = 0;
+    let lastGluonExchange = 0;
+    
+    function update(dt) {
+        if (paused) return;
+        
+        simTime += dt;
+        
+        // Higgs field decay
+        if (higgsFieldActive) {
+            higgsFieldTime -= dt;
+            if (higgsFieldTime <= 0) {
+                higgsFieldActive = false;
+            }
+        }
+        
+        // Update all particles
+        let updateArray = (arr) => {
+            for (let i = arr.length - 1; i >= 0; i--) {
+                if (!arr[i].update(dt)) {
+                    if (arr[i].type === 'higgs') {
+                        decayHiggs(arr[i]);
+                    }
+                    arr.splice(i, 1);
+                }
+            }
+        };
+        
+        updateArray(protons);
+        updateArray(neutrons);
+        updateArray(electrons);
+        updateArray(muons);
+        updateArray(taus);
+        updateArray(neutrinos);
+        updateArray(photons);
+        updateArray(mesons);
+        updateArray(quarks);
+        updateArray(higgsParticles);
+        
+        updateGluons(dt);
+        
+        // Quarks follow nucleons
+        let qIdx = 0;
+        protons.forEach(p => {
+            for (let i = 0; i < 3 && qIdx < quarks.length; i++, qIdx++) {
+                let angle = (Math.PI * 2 * i) / 3 + simTime;
+                quarks[qIdx].x = p.x + Math.cos(angle) * 6;
+                quarks[qIdx].y = p.y + Math.sin(angle) * 6;
+            }
+        });
+        neutrons.forEach(n => {
+            for (let i = 0; i < 3 && qIdx < quarks.length; i++, qIdx++) {
+                let angle = (Math.PI * 2 * i) / 3 + simTime;
+                quarks[qIdx].x = n.x + Math.cos(angle) * 6;
+                quarks[qIdx].y = n.y + Math.sin(angle) * 6;
+            }
+        });
+        
+        // Electron orbital motion
+        electrons.forEach(e => {
+            let dx = nucleusX - e.x;
+            let dy = nucleusY - e.y;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+            let angle = Math.atan2(dy, dx) + 0.02;
+            let r = counters.electronShell === 8 ? 120 : counters.electronShell === 4 ? 80 : 0;
+            e.x = nucleusX + Math.cos(angle) * r;
+            e.y = nucleusY + Math.sin(angle) * r;
+        });
+        
+        // Periodic events
+        if (simTime - lastElectronTransition > 2.0) {
+            electronTransition();
+            lastElectronTransition = simTime;
+        }
+        
+        if (simTime - lastGluonExchange > 0.1) {
+            gluonExchange();
+            lastGluonExchange = simTime;
+        }
+        
+        // Random decays
+        betaDecay();
+        muonDecay();
+        tauDecay();
+        
+        // Higgs spawn when gluon exchanges > 500
+        if (counters.gluons > HIGGS_THRESHOLD && counters.gluons % HIGGS_THRESHOLD === 0 && higgsParticles.length === 0) {
+            spawnHiggs();
+        }
+        
+        updateHUD();
+    }
+    
+    function draw() {
+        // Clear with fade effect
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        ctx.fillRect(0, 0, width, height);
+        
+        drawGrid();
+        drawNucleus();
+        
+        // Draw all particles
+        let drawAll = (arr) => arr.forEach(p => p.draw(ctx));
+        
+        drawAll(gluons);
+        drawAll(quarks);
+        drawAll(protons);
+        drawAll(neutrons);
+        drawAll(photons);
+        drawAll(mesons);
+        drawAll(neutrinos);
+        drawAll(electrons);
+        drawAll(muons);
+        drawAll(taus);
+        drawAll(higgsParticles);
+        
+        // Draw texture overlays if loaded - subtle effect
+        ctx.globalAlpha = 0.05;
+        ctx.globalCompositeOperation = 'screen';
+        textures.forEach((tex, i) => {
+            if (tex.complete && tex.naturalWidth > 0) {
+                let scale = 0.3;
+                let x = (i % 3) * width / 3;
+                let y = Math.floor(i / 3) * height / 3;
+                ctx.drawImage(tex, x, y, width / 3, height / 3);
+            }
+        });
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+    }
+    
+    function animate() {
+        update(DT);
+        draw();
+        requestAnimationFrame(animate);
+    }
+    
+    // Controls
+    document.addEventListener('keydown', (e) => {
+        if (e.key === ' ') {
+            e.preventDefault();
+            paused = !paused;
+        } else if (e.key === 'r' || e.key === 'R') {
+            simTime = 0;
+            Object.keys(counters).forEach(k => counters[k] = 0);
+            initAtom();
+        } else if (e.key === 'h' || e.key === 'H') {
+            spawnHiggs();
+        } else if (e.key === 'g' || e.key === 'G') {
+            for (let i = 0; i < 10; i++) gluonExchange();
+        }
+    });
+    
+    // Start
+    initAtom();
+    animate();
+})();
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HIGGS SUITE · Standard Model + Dark Matter + Quantum Gravity</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:'Courier New',monospace;color:#0ff}
+
+canvas{position:fixed;inset:0;width:100%;height:100%}
+
+/* ── HUD LEFT ────────────────────────────────────────────── */
+#hud{position:fixed;top:10px;left:10px;font-size:10.5px;line-height:1.55;
+  background:rgba(0,10,20,.82);border:1px solid rgba(0,255,255,.35);
+  border-radius:4px;padding:10px 13px;box-shadow:0 0 18px rgba(0,255,255,.2);
+  min-width:230px;z-index:20;backdrop-filter:blur(4px)}
+.hud-section{font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(0,255,255,.5);margin:7px 0 3px;border-top:1px solid rgba(0,255,255,.15);padding-top:5px}
+.hud-section:first-child{border-top:none;margin-top:0;padding-top:0}
+.hrow{display:flex;justify-content:space-between;gap:16px}
+.hlabel{color:rgba(0,255,255,.7)}
+.hval{color:#fff;font-weight:600;text-shadow:0 0 8px #0ff}
+.hval.grav{color:#f0f;text-shadow:0 0 8px #f0f}
+.hval.dm{color:#666;text-shadow:none}
+.hval.warm{color:#ff8;text-shadow:0 0 8px #ff8}
+.hval.higgs{color:#f5f;text-shadow:0 0 8px #f5f}
+
+/* ── TOP CENTER ──────────────────────────────────────────── */
+#title{position:fixed;top:10px;left:50%;transform:translateX(-50%);
+  font-size:13px;font-weight:700;letter-spacing:.08em;
+  text-shadow:0 0 12px #0ff,0 0 24px #0ff;white-space:nowrap;z-index:20;text-align:center}
+#subtitle{position:fixed;top:32px;left:50%;transform:translateX(-50%);
+  font-size:11px;color:#f0f;text-shadow:0 0 8px #f0f;z-index:20;letter-spacing:.05em}
+#transition-disp{position:fixed;top:56px;left:50%;transform:translateX(-50%);
+  font-size:20px;font-weight:700;color:#ff0;text-shadow:0 0 14px #ff0,0 0 28px #ff0;
+  z-index:20;letter-spacing:.06em}
+
+/* ── LEGEND RIGHT ────────────────────────────────────────── */
+#legend{position:fixed;top:10px;right:10px;font-size:10px;line-height:1.6;
+  background:rgba(0,10,20,.82);border:1px solid rgba(0,255,255,.35);
+  border-radius:4px;padding:10px 13px;box-shadow:0 0 18px rgba(0,255,255,.2);
+  max-width:210px;z-index:20;backdrop-filter:blur(4px);
+  display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:9.5px}
+
+/* ── BOTTOM CONTROLS ─────────────────────────────────────── */
+#controls{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+  font-size:9.5px;letter-spacing:.08em;color:rgba(0,255,255,.5);
+  background:rgba(0,10,20,.75);padding:6px 16px;border:1px solid rgba(0,255,255,.2);
+  border-radius:3px;z-index:20;text-align:center;white-space:nowrap}
+#controls b{color:rgba(255,255,0,.8)}
+
+/* ── STATUS ──────────────────────────────────────────────── */
+#nuclear-status{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);
+  font-size:11px;letter-spacing:.1em;color:#f80;text-shadow:0 0 10px #f80;
+  z-index:20;transition:opacity .4s}
+
+/* ── PAUSED OVERLAY ──────────────────────────────────────── */
+#paused{position:fixed;inset:0;background:rgba(0,0,0,.45);
+  display:none;align-items:center;justify-content:center;z-index:30;
+  font-size:48px;font-weight:700;letter-spacing:.08em;
+  color:#ff0;text-shadow:0 0 30px #ff0}
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="hud-section">Nucleons</div>
+  <div class="hrow"><span class="hlabel">PROTONS</span><span class="hval" id="h-prot">2</span></div>
+  <div class="hrow"><span class="hlabel">NEUTRONS</span><span class="hval" id="h-neut">2</span></div>
+  <div class="hrow"><span class="hlabel">QUARKS</span><span class="hval" id="h-qua">12</span></div>
+
+  <div class="hud-section">Leptons</div>
+  <div class="hrow"><span class="hlabel">ELECTRONS</span><span class="hval" id="h-elec">2</span></div>
+  <div class="hrow"><span class="hlabel">SHELL</span><span class="hval warm" id="h-shell">8d</span></div>
+  <div class="hrow"><span class="hlabel">MUONS</span><span class="hval" id="h-muon">0</span></div>
+  <div class="hrow"><span class="hlabel">TAUS</span><span class="hval" id="h-tau">0</span></div>
+  <div class="hrow"><span class="hlabel">NEUTRINOS</span><span class="hval" id="h-neu">0</span></div>
+
+  <div class="hud-section">Bosons</div>
+  <div class="hrow"><span class="hlabel">PHOTONS γ</span><span class="hval warm" id="h-pho">0</span></div>
+  <div class="hrow"><span class="hlabel">GLUONS g</span><span class="hval" id="h-glu">0</span></div>
+  <div class="hrow"><span class="hlabel">W/Z BOSONS</span><span class="hval" id="h-wz">0</span></div>
+  <div class="hrow"><span class="hlabel">HIGGS H</span><span class="hval higgs" id="h-hig">0</span></div>
+  <div class="hrow"><span class="hlabel">GRAVITONS G</span><span class="hval grav" id="h-grav">0</span></div>
+
+  <div class="hud-section">Exotic</div>
+  <div class="hrow"><span class="hlabel">MESONS</span><span class="hval" id="h-mes">0</span></div>
+  <div class="hrow"><span class="hlabel">DARK MATTER χ</span><span class="hval dm" id="h-dm">0 DM</span></div>
+
+  <div class="hud-section">Decays</div>
+  <div class="hrow"><span class="hlabel">BETA DECAYS</span><span class="hval" id="h-beta">0</span></div>
+  <div class="hrow"><span class="hlabel">μ DECAYS</span><span class="hval" id="h-mdec">0</span></div>
+  <div class="hrow"><span class="hlabel">τ DECAYS</span><span class="hval" id="h-tdec">0</span></div>
+  <div class="hrow"><span class="hlabel">HIGGS DECAYS</span><span class="hval higgs" id="h-hdec">0</span></div>
+</div>
+
+<div id="title">HIGGS SUITE · STANDARD MODEL + DARK MATTER + QUANTUM GRAVITY</div>
+<div id="subtitle">4d &gt;&gt;&gt;&gt; 0d &nbsp;·&nbsp; 0d &gt;&gt;&gt;&gt;&gt; 8d</div>
+<div id="transition-disp">{00 ^?^ 00}</div>
+
+<div id="legend">
+  <div class="leg-item"><span style="color:#f44">●</span> PROTON (uud)</div>
+  <div class="leg-item"><span style="color:#08f">●</span> NEUTRON (udd)</div>
+  <div class="leg-item"><span style="color:#0ff">●</span> ELECTRON e⁻</div>
+  <div class="leg-item"><span style="color:#ff0">~</span> PHOTON γ</div>
+  <div class="leg-item"><span style="color:#f0f">≋</span> GLUON g</div>
+  <div class="leg-item"><span style="color:#fa0">■</span> W/Z BOSON</div>
+  <div class="leg-item"><span style="color:#0f0">▲</span> NEUTRINO ν</div>
+  <div class="leg-item"><span style="color:#f80">●</span> MUON μ / TAU τ</div>
+  <div class="leg-item"><span style="color:#f5f">★</span> HIGGS H</div>
+  <div class="leg-item"><span style="color:#f0f">⬡</span> GRAVITON G</div>
+  <div class="leg-item"><span style="color:#444">◆</span> DARK MATTER χ</div>
+  <div class="leg-item"><span style="color:#fc0">◆</span> MESON π</div>
+  <div class="leg-item"><span style="color:#f44">·</span> QUARK u/d</div>
+  <div class="leg-item"><span style="color:#0f8">⬡</span> WARP ON</div>
+</div>
+
+<div id="nuclear-status"></div>
+
+<div id="controls">
+  <b>[SPACE]</b> Pause &nbsp; <b>[R]</b> Reset &nbsp; <b>[H]</b> Spawn Higgs &nbsp;
+  <b>[G]</b> Gluon Burst &nbsp; <b>[D]</b> Dark Matter &nbsp; <b>[W]</b> Weak Boson
+</div>
+
+<div id="paused">PAUSED</div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════════════
+//  SETUP
+// ═══════════════════════════════════════════════════════════════════
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H, CX, CY;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  CX = W / 2; CY = H / 2;
+}
+window.addEventListener('resize', resize); resize();
+
+// ═══════════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════════
+let paused = false, t = 0, gridOffset = 0;
+
+const stats = {
+  photons:0, gluons:0, weakBosons:0, neutrinos:0, muons:0, taus:0,
+  higgs:0, gravitons:0, darkMatter:0, betaDecays:0, muonDecays:0,
+  tauDecays:0, higgsDecays:0, mesons:0,
+};
+
+// Electron shell: 8d → 4d → 0d → 8d cycle
+const SHELLS = [8, 4, 0];
+let shellIdx = 0, shellTimer = 0, shellDuration = 220;
+let shellTransitionActive = false;
+const SHELL_R = { 8:165, 4:110, 0:60 };
+
+// Particle arrays
+let protons = [], neutrons = [], electrons = [], photons = [],
+    gluons = [], weakBosons = [], neutrinos = [], muons = [], taus = [],
+    higgsArr = [], gravitons = [], darkMatter = [], mesons = [], quarks = [];
+
+// ═══════════════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════════════
+const rnd  = (a, b) => a + Math.random() * (b - a);
+const rndV = spd => ({ vx: rnd(-spd, spd), vy: rnd(-spd, spd) });
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// ═══════════════════════════════════════════════════════════════════
+//  NUCLEON
+// ═══════════════════════════════════════════════════════════════════
+class Nucleon {
+  constructor(x, y, type) {
+    this.x = x; this.y = y;
+    this.type = type; // 'proton' | 'neutron'
+    this.vx = rnd(-.4,.4); this.vy = rnd(-.4,.4);
+    this.r = 17;
+    this.gluonTimer = 0;
+    this.betaTimer = type === 'neutron' ? rnd(500,900) : Infinity;
+    this.decayed = false;
+    // 3 quarks
+    const qTypes = type === 'proton' ? ['u','u','d'] : ['u','d','d'];
+    const qCols  = type === 'proton' ? ['#f66','#f66','#66f'] : ['#f66','#66f','#66f'];
+    this.quarks = qTypes.map((q,i) => ({
+      label: q, col: qCols[i],
+      ox: Math.cos(i*2.094)*7, oy: Math.sin(i*2.094)*7,
+    }));
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    // pull toward nucleus center
+    const d = Math.hypot(this.x - CX, this.y - CY);
+    if (d > 55) {
+      const a = Math.atan2(CY - this.y, CX - this.x);
+      this.vx += Math.cos(a) * 0.12; this.vy += Math.sin(a) * 0.12;
+    }
+    this.vx *= 0.97; this.vy *= 0.97;
+    // beta decay
+    if (!this.decayed && this.type === 'neutron') {
+      this.betaTimer--;
+      if (this.betaTimer <= 0) this.betaDecay();
+    }
+    // gluon exchange
+    this.gluonTimer++;
+    if (this.gluonTimer > 55 && Math.random() < 0.15) {
+      this.gluonTimer = 0;
+      const targets = [...protons, ...neutrons].filter(n => n !== this);
+      if (targets.length) {
+        const tgt = targets[Math.floor(Math.random()*targets.length)];
+        gluons.push(new Gluon(this.x, this.y, tgt));
+        stats.gluons++;
+      }
+    }
+  }
+  betaDecay() {
+    if (this.decayed) return;
+    this.decayed = true;
+    this.type = 'proton';
+    weakBosons.push(new WeakBoson(this.x, this.y, 'W-'));
+    stats.weakBosons++;
+    setTimeout(() => {
+      electrons.push(new Electron(this.x + 12, this.y, SHELLS[shellIdx]));
+      neutrinos.push(new Neutrino(this.x - 12, this.y));
+      stats.neutrinos++;
+      stats.betaDecays++;
+    }, 280);
+    flashNuclearStatus('β DECAY: n→p+e⁻+ν̄e');
+  }
+  draw() {
+    const col = this.type === 'proton' ? '#f44' : '#48f';
+    ctx.shadowBlur = 18; ctx.shadowColor = col;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, 6.283); ctx.fill();
+    ctx.shadowBlur = 0;
+    // quarks
+    this.quarks.forEach((q,i) => {
+      const spin = t * 0.04 + i * 2.094;
+      const qx = this.x + Math.cos(spin)*7;
+      const qy = this.y + Math.sin(spin)*7;
+      ctx.fillStyle = q.col;
+      ctx.font = 'bold 8px Courier New'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(q.label, qx, qy - 6);
+      ctx.beginPath(); ctx.arc(qx, qy, 3, 0, 6.283); ctx.fill();
+    });
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Courier New';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(this.type === 'proton' ? 'p⁺' : 'n⁰', this.x, this.y+3);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  ELECTRON
+// ═══════════════════════════════════════════════════════════════════
+class Electron {
+  constructor(x, y, shell) {
+    this.shell = shell;
+    this.angle = Math.random() * 6.283;
+    this.r = SHELL_R[shell] || 110;
+    this.targetR = this.r;
+    this.speed = 0.045;
+    this.x = CX + Math.cos(this.angle) * this.r;
+    this.y = CY + Math.sin(this.angle) * this.r;
+  }
+  setShell(s) {
+    this.shell = s;
+    this.targetR = SHELL_R[s] || 0;
+  }
+  update() {
+    this.angle += this.speed;
+    this.r += (this.targetR - this.r) * 0.06;
+    this.x = CX + Math.cos(this.angle) * this.r;
+    this.y = CY + Math.sin(this.angle) * this.r;
+    // occasional muon/tau
+    if (Math.random() < 0.0004 && this.shell === 8) {
+      if (Math.random() < 0.5) { muons.push(new Muon(this.x, this.y)); stats.muons++; }
+      else { taus.push(new Tau(this.x, this.y)); stats.taus++; }
+    }
+    // Higgs spawn threshold
+    if (Math.random() < 0.0002 && stats.gluons > 200 && higgsArr.length < 2) {
+      higgsArr.push(new Higgs(this.x, this.y)); stats.higgs++;
+    }
+  }
+  draw() {
+    // orbital ring
+    ctx.strokeStyle = 'rgba(0,255,255,.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(CX, CY, this.targetR, 0, 6.283); ctx.stroke();
+    // electron
+    ctx.shadowBlur = 16; ctx.shadowColor = '#0ff';
+    ctx.fillStyle = '#0ff';
+    ctx.beginPath(); ctx.arc(this.x, this.y, 6, 0, 6.283); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff'; ctx.font = '9px Courier New';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText('e⁻', this.x, this.y - 7);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  PHOTON
+// ═══════════════════════════════════════════════════════════════════
+class Photon {
+  constructor(x, y, vx, vy) {
+    this.x = x; this.y = y;
+    this.vx = vx; this.vy = vy;
+    this.wave = 0; this.life = 100;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    this.wave += 0.3; this.life--;
+  }
+  draw() {
+    const a = this.life / 100;
+    ctx.strokeStyle = `rgba(255,255,0,${a})`; ctx.lineWidth = 2;
+    ctx.shadowBlur = 10; ctx.shadowColor = '#ff0';
+    const wY = Math.sin(this.wave) * 5;
+    ctx.beginPath();
+    ctx.moveTo(this.x - this.vx*2, this.y - this.vy*2 + wY);
+    ctx.lineTo(this.x, this.y - wY); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = `rgba(255,255,0,${a*0.8})`; ctx.font = '11px Courier New';
+    ctx.textAlign = 'center'; ctx.fillText('γ', this.x, this.y - 8);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  GLUON
+// ═══════════════════════════════════════════════════════════════════
+class Gluon {
+  constructor(x, y, target) {
+    this.x = x; this.y = y; this.sx = x; this.sy = y;
+    this.target = target;
+    this.prog = 0; this.phase = 0;
+  }
+  update() { this.prog += 0.07; this.phase += 0.5; return this.prog >= 1; }
+  draw() {
+    const t = Math.min(this.prog, 1);
+    ctx.strokeStyle = '#f0f'; ctx.lineWidth = 1.8;
+    ctx.shadowBlur = 10; ctx.shadowColor = '#f0f';
+    ctx.beginPath();
+    const dx = this.target.x - this.sx, dy = this.target.y - this.sy;
+    const perpA = Math.atan2(dy, dx) + Math.PI/2;
+    for (let i = 0; i <= 12; i++) {
+      const ft = (i / 12) * t;
+      const fx = this.sx + dx * ft, fy = this.sy + dy * ft;
+      const off = Math.sin(this.phase + i) * 4;
+      const px = fx + Math.cos(perpA) * off, py = fy + Math.sin(perpA) * off;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.shadowBlur = 0;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  WEAK BOSON (W/Z)
+// ═══════════════════════════════════════════════════════════════════
+class WeakBoson {
+  constructor(x, y, type) {
+    this.x = x; this.y = y; this.type = type;
+    Object.assign(this, rndV(3.5));
+    this.life = 35; this.maxLife = 35;
+  }
+  update() { this.x += this.vx; this.y += this.vy; this.life--; return this.life <= 0; }
+  draw() {
+    const a = this.life / this.maxLife;
+    ctx.fillStyle = `rgba(255,160,0,${a})`; ctx.shadowBlur = 14; ctx.shadowColor = '#fa0';
+    ctx.fillRect(this.x - 6, this.y - 6, 12, 12); ctx.shadowBlur = 0;
+    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.font = '9px Courier New';
+    ctx.textAlign = 'center'; ctx.fillText(this.type, this.x, this.y - 11);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  NEUTRINO
+// ═══════════════════════════════════════════════════════════════════
+class Neutrino {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    Object.assign(this, rndV(7)); this.life = 200;
+  }
+  update() { this.x += this.vx; this.y += this.vy; this.life--; return this.life <= 0; }
+  draw() {
+    const a = this.life / 200;
+    ctx.fillStyle = `rgba(0,255,0,${a})`; ctx.shadowBlur = 8; ctx.shadowColor = '#0f0';
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y - 6); ctx.lineTo(this.x - 5, this.y + 4);
+    ctx.lineTo(this.x + 5, this.y + 4); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  MUON
+// ═══════════════════════════════════════════════════════════════════
+class Muon {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    Object.assign(this, rndV(2.5)); this.life = 130; this.dead = false;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy; this.life--;
+    if (this.life <= 0 && !this.dead) {
+      this.dead = true;
+      electrons.push(new Electron(this.x, this.y, SHELLS[shellIdx]));
+      neutrinos.push(new Neutrino(this.x+10, this.y));
+      neutrinos.push(new Neutrino(this.x-10, this.y));
+      stats.neutrinos += 2; stats.muonDecays++;
+      return true;
+    }
+    return false;
+  }
+  draw() {
+    ctx.fillStyle = '#f80'; ctx.shadowBlur = 14; ctx.shadowColor = '#f80';
+    ctx.beginPath(); ctx.arc(this.x, this.y, 7, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff'; ctx.font = '9px Courier New'; ctx.textAlign = 'center';
+    ctx.fillText('μ⁻', this.x, this.y - 12);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  TAU
+// ═══════════════════════════════════════════════════════════════════
+class Tau {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    Object.assign(this, rndV(2)); this.life = 85; this.dead = false;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy; this.life--;
+    if (this.life <= 0 && !this.dead) {
+      this.dead = true;
+      if (Math.random() < 0.5) { muons.push(new Muon(this.x, this.y)); stats.muons++; }
+      else { mesons.push(new Meson(this.x, this.y)); stats.mesons++; }
+      neutrinos.push(new Neutrino(this.x+10, this.y));
+      neutrinos.push(new Neutrino(this.x-10, this.y));
+      stats.neutrinos += 2; stats.tauDecays++;
+      return true;
+    }
+    return false;
+  }
+  draw() {
+    ctx.fillStyle = '#f80'; ctx.shadowBlur = 14; ctx.shadowColor = '#f80';
+    ctx.beginPath(); ctx.arc(this.x, this.y, 9, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff'; ctx.font = '9px Courier New'; ctx.textAlign = 'center';
+    ctx.fillText('τ⁻', this.x, this.y - 13);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  HIGGS BOSON
+// ═══════════════════════════════════════════════════════════════════
+class Higgs {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    Object.assign(this, rndV(1.8)); this.life = 110; this.pulse = 0; this.dead = false;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    this.life--; this.pulse += 0.18;
+    if (this.life <= 0 && !this.dead) {
+      this.dead = true; stats.higgsDecays++;
+      if (Math.random() < 0.5) {
+        // H→γγ
+        photons.push(new Photon(this.x-10, this.y, -5, -5));
+        photons.push(new Photon(this.x+10, this.y,  5, -5));
+        stats.photons += 2;
+      } else {
+        // H→bb̄ (meson pair)
+        mesons.push(new Meson(this.x-12, this.y)); mesons.push(new Meson(this.x+12, this.y));
+        stats.mesons += 2;
+      }
+      return true;
+    }
+    return false;
+  }
+  draw() {
+    const sc = 1 + Math.sin(this.pulse)*0.22;
+    const a  = this.life / 110;
+    ctx.save(); ctx.translate(this.x, this.y); ctx.scale(sc, sc);
+    ctx.fillStyle = `rgba(255,85,255,${a})`; ctx.shadowBlur = 22; ctx.shadowColor = '#f5f';
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const ang = (i*6.283/5) - 1.571;
+      const r = i === 0 ? 11 : 7;
+      ctx.lineTo(Math.cos(ang)*r, Math.sin(ang)*r);
+    }
+    ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.restore();
+    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.font = '9px Courier New';
+    ctx.textAlign = 'center'; ctx.fillText('H', this.x, this.y - 16);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  GRAVITON
+// ═══════════════════════════════════════════════════════════════════
+class Graviton {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    const a = Math.random()*6.283;
+    this.vx = Math.cos(a)*2; this.vy = Math.sin(a)*2;
+    this.life = 160; this.warp = 0; this.active = true;
+  }
+  update() { this.x += this.vx; this.y += this.vy; this.life--; this.warp += 0.08; return this.life <= 0; }
+  drawWarp() {
+    // spacetime warp rings
+    for (let r = 25; r < 90; r += 18) {
+      const rr = r + Math.sin(this.warp + r*0.05)*5;
+      ctx.beginPath(); ctx.arc(this.x, this.y, rr, 0, 6.283);
+      ctx.strokeStyle = `rgba(255,0,255,${0.06+0.03*Math.sin(this.warp)})`; ctx.lineWidth=1; ctx.stroke();
+    }
+  }
+  draw() {
+    ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.warp);
+    ctx.strokeStyle = '#f0f'; ctx.lineWidth = 2; ctx.shadowBlur = 14; ctx.shadowColor = '#f0f';
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = i*1.047;
+      ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*13, Math.sin(a)*13);
+    }
+    ctx.stroke(); ctx.shadowBlur = 0; ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.font = '9px Courier New';
+    ctx.textAlign = 'center'; ctx.fillText('G', this.x, this.y - 18);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  DARK MATTER
+// ═══════════════════════════════════════════════════════════════════
+class DarkMatter {
+  constructor() {
+    const a = Math.random()*6.283;
+    const d = 280 + Math.random()*80;
+    this.x = CX + Math.cos(a)*d; this.y = CY + Math.sin(a)*d;
+    this.a = a; this.d = d; this.spd = 0.002 + Math.random()*0.003;
+    this.pulled = false; this.pullT = 0;
+  }
+  update(gravitonsActive) {
+    this.a += this.spd;
+    if (gravitonsActive && Math.random()<0.025) { this.pulled = true; this.pullT = 35; }
+    if (this.pulled) {
+      this.pullT--;
+      const ang = Math.atan2(CY - this.y, CX - this.x);
+      this.x += Math.cos(ang)*1.8; this.y += Math.sin(ang)*1.8;
+      if (this.pullT <= 0) this.pulled = false;
+    } else {
+      this.x = CX + Math.cos(this.a)*this.d;
+      this.y = CY + Math.sin(this.a)*this.d;
+    }
+  }
+  draw() {
+    ctx.fillStyle = 'rgba(60,60,60,0.25)'; ctx.shadowBlur = 4; ctx.shadowColor = '#333';
+    ctx.beginPath(); ctx.arc(this.x, this.y, 8, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(100,100,100,0.5)'; ctx.font = '9px Courier New';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('χ', this.x, this.y);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  MESON
+// ═══════════════════════════════════════════════════════════════════
+class Meson {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    Object.assign(this, rndV(3)); this.life = 140;
+  }
+  update() { this.x += this.vx; this.y += this.vy; this.life--; return this.life <= 0; }
+  draw() {
+    const a = this.life/140;
+    ctx.fillStyle = `rgba(255,192,0,${a})`; ctx.shadowBlur = 10; ctx.shadowColor = '#fc0';
+    ctx.beginPath(); ctx.ellipse(this.x, this.y, 9, 6, 0, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.font = '9px Courier New';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('π', this.x, this.y);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  GRID (neon + spacetime warp)
+// ═══════════════════════════════════════════════════════════════════
+function drawGrid() {
+  const hasGrav = gravitons.length > 0;
+  const glow = 0.22 + 0.12*Math.sin(t*0.018);
+  ctx.lineWidth = 1;
+  ctx.shadowBlur = hasGrav ? 12 : 6;
+  ctx.shadowColor = hasGrav ? '#0f8' : '#0ff';
+  const spacing = 44;
+  const off = gridOffset % spacing;
+  const warpStrength = hasGrav ? 20 : 0;
+  const warpFreq = 0.022;
+
+  ctx.strokeStyle = hasGrav ? `rgba(0,248,128,${glow})` : `rgba(0,255,255,${glow})`;
+
+  // Vertical
+  for (let x = -off; x < W; x += spacing) {
+    ctx.beginPath();
+    for (let y = 0; y <= H; y += 6) {
+      let wx = 0;
+      if (hasGrav && gravitons.length) {
+        const d = Math.hypot(x - CX, y - CY);
+        wx = Math.sin(d*warpFreq - t*0.08)*warpStrength*Math.exp(-d/220);
+      }
+      y === 0 ? ctx.moveTo(x+wx, y) : ctx.lineTo(x+wx, y);
+    }
+    ctx.stroke();
+  }
+  // Horizontal
+  for (let y = -off; y < H; y += spacing) {
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 6) {
+      let wy = 0;
+      if (hasGrav && gravitons.length) {
+        const d = Math.hypot(x - CX, y - CY);
+        wy = Math.sin(d*warpFreq - t*0.08)*warpStrength*Math.exp(-d/220);
+      }
+      x === 0 ? ctx.moveTo(x, y+wy) : ctx.lineTo(x, y+wy);
+    }
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════
+function initAtom() {
+  protons = [
+    new Nucleon(CX-17, CY, 'proton'),
+    new Nucleon(CX+17, CY, 'proton'),
+  ];
+  neutrons = [
+    new Nucleon(CX, CY-17, 'neutron'),
+    new Nucleon(CX, CY+17, 'neutron'),
+  ];
+  electrons = [
+    new Electron(CX+165, CY, 8),
+    new Electron(CX-165, CY, 8),
+  ];
+  photons=[]; gluons=[]; weakBosons=[]; neutrinos=[]; muons=[]; taus=[];
+  higgsArr=[]; gravitons=[]; darkMatter=[]; mesons=[];
+  shellIdx=0; shellTimer=0;
+  Object.keys(stats).forEach(k => stats[k]=0);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  ELECTRON SHELL TRANSITIONS
+// ═══════════════════════════════════════════════════════════════════
+const transDisp = document.getElementById('transition-disp');
+function handleShellTransitions() {
+  shellTimer++;
+  if (shellTimer >= shellDuration && !shellTransitionActive) {
+    shellTransitionActive = true;
+    const prev = SHELLS[shellIdx];
+    shellIdx = (shellIdx + 1) % SHELLS.length;
+    const next = SHELLS[shellIdx];
+    electrons.forEach(e => e.setShell(next));
+
+    if (next < prev) {
+      // de-excitation: emit photon
+      photons.push(new Photon(CX, CY, rnd(-5,5)+3, rnd(-5,5)-4));
+      stats.photons++;
+      transDisp.textContent = '{00 ^8^ 00}';
+      transDisp.style.color = '#ff0';
+    } else if (next === 0) {
+      transDisp.textContent = '{00 ^0^ 00}';
+      transDisp.style.color = '#0ff';
+    } else {
+      transDisp.textContent = '{00 ^4^ 00}';
+      transDisp.style.color = '#f80';
+    }
+    document.getElementById('h-shell').textContent = next + 'd';
+
+    setTimeout(() => {
+      shellTransitionActive = false;
+      shellTimer = 0;
+      transDisp.textContent = '{00 ^?^ 00}';
+      transDisp.style.color = '#ff0';
+    }, 1000);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  NUCLEAR STATUS FLASH
+// ═══════════════════════════════════════════════════════════════════
+const nucStat = document.getElementById('nuclear-status');
+function flashNuclearStatus(msg) {
+  nucStat.textContent = msg; nucStat.style.opacity = '1';
+  setTimeout(() => { nucStat.style.opacity = '0'; }, 2500);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  HUD UPDATE
+// ═══════════════════════════════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('h-prot').textContent  = protons.filter(p=>p.type==='proton').length + neutrons.filter(n=>n.type==='proton').length;
+  document.getElementById('h-neut').textContent  = protons.filter(p=>p.type==='neutron').length + neutrons.filter(n=>n.type==='neutron').length;
+  document.getElementById('h-qua').textContent   = (protons.length + neutrons.length) * 3;
+  document.getElementById('h-elec').textContent  = electrons.length;
+  document.getElementById('h-muon').textContent  = stats.muons;
+  document.getElementById('h-tau').textContent   = stats.taus;
+  document.getElementById('h-neu').textContent   = stats.neutrinos;
+  document.getElementById('h-pho').textContent   = stats.photons;
+  document.getElementById('h-glu').textContent   = stats.gluons;
+  document.getElementById('h-wz').textContent    = stats.weakBosons;
+  document.getElementById('h-hig').textContent   = stats.higgs;
+  document.getElementById('h-grav').textContent  = stats.gravitons;
+  document.getElementById('h-mes').textContent   = stats.mesons;
+  document.getElementById('h-dm').textContent    = stats.darkMatter + ' DM';
+  document.getElementById('h-beta').textContent  = stats.betaDecays;
+  document.getElementById('h-mdec').textContent  = stats.muonDecays;
+  document.getElementById('h-tdec').textContent  = stats.tauDecays;
+  document.getElementById('h-hdec').textContent  = stats.higgsDecays;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  MAIN LOOP
+// ═══════════════════════════════════════════════════════════════════
+function loop() {
+  requestAnimationFrame(loop);
+  if (paused) return;
+
+  t++; gridOffset += 0.55;
+
+  // ── Background
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawGrid();
+
+  // ── Graviton warp & draw
+  let gravitonsActive = false;
+  gravitons = gravitons.filter(g => {
+    g.drawWarp(); g.update(); g.draw();
+    if (g.active) gravitonsActive = true;
+    return g.life > 0;
+  });
+  // Random graviton emission
+  if (Math.random() < 0.0014 && (protons.length + neutrons.length)) {
+    const src = [...protons,...neutrons][Math.floor(Math.random()*(protons.length+neutrons.length))];
+    gravitons.push(new Graviton(src.x, src.y)); stats.gravitons++;
+  }
+
+  // ── Dark matter (spawn when gravitons > 5)
+  if (stats.gravitons > 5 && darkMatter.length < 14 && Math.random() < 0.04) {
+    darkMatter.push(new DarkMatter()); stats.darkMatter++;
+  }
+  darkMatter.forEach(dm => { dm.update(gravitonsActive); dm.draw(); });
+
+  // ── Gluons
+  gluons = gluons.filter(g => { const done = g.update(); g.draw(); return !done; });
+
+  // ── Nucleons
+  [...protons, ...neutrons].forEach(n => { n.update(); n.draw(); });
+
+  // ── Electrons + shell transitions
+  handleShellTransitions();
+  electrons.forEach(e => { e.update(); e.draw(); });
+
+  // ── Photons
+  photons = photons.filter(p => { p.update(); p.draw(); return p.life > 0; });
+
+  // ── Weak bosons
+  weakBosons = weakBosons.filter(wb => { const d = wb.update(); wb.draw(); return !d; });
+
+  // ── Neutrinos
+  neutrinos = neutrinos.filter(n => { const d = n.update(); n.draw(); return !d; });
+
+  // ── Muons
+  muons = muons.filter(m => { const d = m.update(); m.draw(); return !d; });
+
+  // ── Taus
+  taus = taus.filter(t => { const d = t.update(); t.draw(); return !d; });
+
+  // ── Higgs
+  higgsArr = higgsArr.filter(h => { const d = h.update(); h.draw(); return !d; });
+
+  // ── Mesons
+  mesons = mesons.filter(m => { const d = m.update(); m.draw(); return !d; });
+
+  updateHUD();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  KEYBOARD
+// ═══════════════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  switch(e.key) {
+    case ' ':
+      e.preventDefault();
+      paused = !paused;
+      document.getElementById('paused').style.display = paused ? 'flex' : 'none';
+      break;
+    case 'r': case 'R': initAtom(); break;
+    case 'h': case 'H':
+      higgsArr.push(new Higgs(CX + rnd(-30,30), CY + rnd(-30,30))); stats.higgs++;
+      flashNuclearStatus('HIGGS BOSON SPAWNED'); break;
+    case 'g': case 'G':
+      for (let i = 0; i < 10; i++) {
+        const all = [...protons,...neutrons];
+        if (all.length > 1) {
+          const a = all[Math.floor(Math.random()*all.length)];
+          const b = all[Math.floor(Math.random()*all.length)];
+          if (a !== b) { gluons.push(new Gluon(a.x,a.y,b)); stats.gluons++; }
+        }
+      }
+      flashNuclearStatus('GLUON BURST'); break;
+    case 'd': case 'D':
+      for (let i = 0; i < 3; i++) { darkMatter.push(new DarkMatter()); stats.darkMatter++; }
+      flashNuclearStatus('DARK MATTER INJECTION'); break;
+    case 'w': case 'W':
+      const types = ['W+','W-','Z0'];
+      weakBosons.push(new WeakBoson(CX + rnd(-30,30), CY + rnd(-30,30), types[Math.floor(Math.random()*3)]));
+      stats.weakBosons++;
+      flashNuclearStatus('WEAK BOSON SPAWNED'); break;
+  }
+});
+
+// ── INIT
+initAtom(); loop();
+</script>
+</body>
+</html>

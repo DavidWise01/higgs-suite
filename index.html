@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Higgs Suite — Standard Model + Quantum Gravity + Dark Matter particle physics simulators. Four evolving versions plus a unified enterprise edition.">
+<title>HIGGS SUITE · Particle Physics Simulators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000;--bg2:#030508;--panel:#060b10;--panel2:#0a1018;
+  --edge:#0f1e28;--edge2:#163040;--edge3:#1e4860;
+  --cyan:#00ffff;--cyan2:#00ccdd;--cyan3:#008899;
+  --yellow:#ffff00;--mag:#ff00ff;--green:#00ff88;--orange:#ff8800;
+  --white:#e0eef8;--dim:#3a5a6a;--faint:#0a1820;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cyan2);font-family:var(--mono);
+  font-size:13px;line-height:1.6;min-height:100vh;overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse at 50% 0%,rgba(0,255,255,.04) 0%,transparent 50%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/></svg>")}
+
+/* ── GRID ──────────────────────────────────────────────── */
+body::before{content:"";position:fixed;inset:0;
+  background:linear-gradient(rgba(0,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,255,.025) 1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none;z-index:0}
+
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 24px 80px}
+
+/* ── HEADER ──────────────────────────────────────────── */
+header{padding:52px 0 36px;text-align:center;border-bottom:1px solid var(--edge2)}
+.h-eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--cyan3);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.h-eyebrow::before,.h-eyebrow::after{content:"";display:inline-block;width:30px;height:1px;background:var(--cyan3)}
+h1{font-size:clamp(20px,5vw,38px);font-weight:700;letter-spacing:.04em;
+  color:var(--cyan);text-shadow:0 0 20px var(--cyan),0 0 40px rgba(0,255,255,.3);
+  margin-bottom:14px;line-height:1.05}
+.h-sub{font-size:13px;color:var(--dim);max-width:70ch;margin:0 auto 20px;line-height:1.65}
+.h-dims{font-size:16px;color:var(--yellow);text-shadow:0 0 14px var(--yellow);
+  letter-spacing:.08em;margin-top:8px}
+.h-meta{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin-top:18px;font-size:10.5px;color:var(--dim)}
+.h-meta span{display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%}
+
+/* ── HERO CARD ───────────────────────────────────────── */
+.hero{margin:36px 0;border:1px solid var(--cyan3);border-radius:8px;
+  background:var(--panel);overflow:hidden;position:relative}
+.hero::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--cyan),var(--mag),var(--yellow),var(--green),var(--cyan))}
+.hero-body{display:grid;grid-template-columns:1fr auto;gap:24px;padding:28px 32px;align-items:center}
+@media(max-width:640px){.hero-body{grid-template-columns:1fr}}
+.hero-label{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan3);margin-bottom:10px}
+.hero-title{font-size:22px;font-weight:700;color:var(--white);margin-bottom:8px;letter-spacing:.02em}
+.hero-desc{font-size:12.5px;color:var(--dim);line-height:1.65;max-width:62ch}
+.hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-size:9.5px;letter-spacing:.08em;padding:3px 10px;border-radius:3px;border:1px solid}
+.c-cyan{border-color:var(--cyan3);color:var(--cyan2);background:rgba(0,255,255,.05)}
+.c-yellow{border-color:#5a5000;color:var(--yellow);background:rgba(255,255,0,.04)}
+.c-mag{border-color:#4a004a;color:var(--mag);background:rgba(255,0,255,.04)}
+.c-green{border-color:#004a22;color:var(--green);background:rgba(0,255,136,.04)}
+.c-orange{border-color:#4a2800;color:var(--orange);background:rgba(255,136,0,.04)}
+.hero-cta{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cta-primary,.cta-ghost{
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;
+  padding:11px 22px;border-radius:4px;cursor:pointer;text-decoration:none;
+  transition:all .18s;text-align:center;white-space:nowrap;display:block}
+.cta-primary{background:linear-gradient(135deg,rgba(0,255,255,.15),rgba(0,255,255,.08));
+  border:1px solid var(--cyan);color:var(--cyan);
+  box-shadow:0 0 18px rgba(0,255,255,.12)}
+.cta-primary:hover{background:var(--cyan);color:#000;box-shadow:0 0 30px rgba(0,255,255,.4)}
+.cta-ghost{border:1px solid var(--edge2);color:var(--dim)}
+.cta-ghost:hover{border-color:var(--edge3);color:var(--cyan2)}
+
+/* ── SECTION ─────────────────────────────────────────── */
+.section{margin-top:52px}
+.section-hdr{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;
+  padding-bottom:10px;border-bottom:1px solid var(--edge)}
+.sec-num{font-size:10px;letter-spacing:.18em;color:var(--dim)}
+.sec-title{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan3)}
+.sec-tag{font-size:10px;color:var(--dim);margin-left:auto}
+
+/* ── VERSION GRID ────────────────────────────────────── */
+.ver-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ver-card{border:1px solid var(--edge);border-radius:6px;background:var(--panel);
+  padding:18px 20px;text-decoration:none;color:inherit;display:block;
+  transition:all .18s;position:relative;overflow:hidden}
+.ver-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .18s}
+.ver-card:hover{border-color:var(--edge2);background:var(--panel2);transform:translateY(-2px)}
+.ver-card:hover::before{opacity:1}
+.vc-v0::before{background:var(--green)}
+.vc-v1::before{background:var(--cyan)}
+.vc-v2::before{background:var(--yellow)}
+.vc-v3::before{background:var(--mag)}
+.vc-num{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.vc-name{font-size:14px;font-weight:600;color:var(--white);margin-bottom:6px}
+.vc-desc{font-size:11.5px;color:var(--dim);line-height:1.55;margin-bottom:10px}
+.vc-chips{display:flex;flex-wrap:wrap;gap:4px}
+
+/* ── PARTICLE TABLE ──────────────────────────────────── */
+.ptable{width:100%;border-collapse:collapse;font-size:11.5px}
+.ptable th{text-align:left;padding:8px 14px;font-size:9px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--edge);white-space:nowrap}
+.ptable td{padding:9px 14px;border-bottom:1px solid var(--faint);vertical-align:middle}
+.ptable tr:last-child td{border-bottom:0}
+.ptable tr:hover td{background:rgba(0,255,255,.03)}
+.pt-sym{font-size:15px;text-align:center}
+.pt-name{color:var(--white);font-weight:600}
+.pt-class{font-size:10px;color:var(--dim)}
+.pt-decay{font-size:10.5px;color:var(--cyan3)}
+.pt-impl{text-align:center;font-size:12px}
+.pi-yes{color:var(--green)}
+.pi-no{color:var(--dim)}
+
+/* ── CONTROLS TABLE ──────────────────────────────────── */
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ctrl-item{border:1px solid var(--edge);border-radius:4px;padding:10px 14px;background:var(--panel)}
+.ctrl-key{font-size:13px;font-weight:700;color:var(--yellow);letter-spacing:.05em;margin-bottom:3px;text-shadow:0 0 8px var(--yellow)}
+.ctrl-desc{font-size:11.5px;color:var(--dim)}
+
+/* ── PHYSICS REFERENCE ───────────────────────────────── */
+.phys-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.phys-card{border:1px solid var(--edge);border-radius:4px;padding:14px 16px;background:var(--panel)}
+.phys-title{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan3);margin-bottom:8px}
+.phys-eq{font-size:11.5px;color:var(--white);line-height:1.9;letter-spacing:.02em}
+.phys-note{font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.5}
+
+/* ── FOOTER ──────────────────────────────────────────── */
+footer{margin-top:52px;border-top:1px solid var(--edge);padding-top:18px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  gap:8px;font-size:10px;color:var(--dim);letter-spacing:.06em}
+footer a{color:var(--cyan3);text-decoration:none}
+
+/* ── SCROLLBAR ───────────────────────────────────────── */
+*{scrollbar-width:thin;scrollbar-color:var(--edge3) transparent}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--edge3);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── HEADER ────────────────────────────────────────── -->
+  <header>
+    <div class="h-eyebrow">Particle Physics · Canvas 2D · Zero Dependencies</div>
+    <h1>HIGGS SUITE</h1>
+    <p class="h-sub">Four evolving versions of a real-time Standard Model + Quantum Gravity + Dark Matter simulator, unified into a single enterprise edition. All particles, all decays, all interactions — in the browser.</p>
+    <div class="h-dims">4d &gt;&gt;&gt;&gt; 0d &nbsp;·&nbsp; 0d &gt;&gt;&gt;&gt;&gt; 8d &nbsp;·&nbsp; {00 ^?^ 00}</div>
+    <div class="h-meta">
+      <span><span class="dot" style="background:#00ffff;box-shadow:0 0 6px #0ff"></span> Standard Model</span>
+      <span><span class="dot" style="background:#ff00ff;box-shadow:0 0 6px #f0f"></span> Quantum Gravity</span>
+      <span><span class="dot" style="background:#444;box-shadow:0 0 6px #444"></span> Dark Matter χ</span>
+      <span><span class="dot" style="background:#ff8;box-shadow:0 0 6px #ff8"></span> Higgs Mechanism</span>
+      <span><span class="dot" style="background:#00ff88;box-shadow:0 0 6px #0f8"></span> Spacetime Warp</span>
+    </div>
+  </header>
+
+  <!-- ── HERO (Enterprise Edition) ─────────────────────── -->
+  <div class="hero" style="margin-top:36px">
+    <div class="hero-body">
+      <div>
+        <div class="hero-label">Enterprise Edition · Unified</div>
+        <div class="hero-title">Higgs Suite — Full Simulation</div>
+        <div class="hero-desc">The complete synthesis of all four versions. Standard Model (quarks, gluons, leptons, bosons) + Higgs mechanism + graviton spacetime warp + dark matter halo. Real decay chains. Keyboard controls. Scrolling neon grid.</div>
+        <div class="hero-chips">
+          <span class="chip c-cyan">14 particle types</span>
+          <span class="chip c-yellow">keyboard controls</span>
+          <span class="chip c-mag">dark matter</span>
+          <span class="chip c-green">graviton warp</span>
+          <span class="chip c-orange">Higgs mechanism</span>
+          <span class="chip c-cyan">8d→4d→0d→8d cycle</span>
+        </div>
+      </div>
+      <div class="hero-cta">
+        <a href="higgs-suite.html" class="cta-primary">▶ LAUNCH SUITE</a>
+        <a href="archive/higgs-v3.html" class="cta-ghost">v3 (dark matter)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VERSION HISTORY ───────────────────────────────── -->
+  <div class="section">
+    <div class="section-hdr">
+      <span class="sec-num">§ 01</span>
+      <span class="sec-title">Version History</span>
+      <span class="sec-tag">archive/ · preserved exactly as built</span>
+    </div>
+    <div class="ver-grid">
+
+      <a href="archive/higgs-v0.html" class="ver-card vc-v0">
+        <div class="vc-num">v0 · Foundation</div>
+        <div class="vc-name" style="color:var(--green)">Standard Model + Higgs Field</div>
+        <div class="vc-desc">Clean scrollable layout. Green neon aesthetic. Stats grid at bottom. Full Standard Model with Higgs mechanism. Spacetime warp grid.</div>
+        <div class="vc-chips">
+          <span class="chip c-green">grid layout</span>
+          <span class="chip c-green">Higgs</span>
+          <span class="chip c-green">beta decay</span>
+        </div>
+      </a>
+
+      <a href="archive/higgs-v1.html" class="ver-card vc-v1">
+        <div class="vc-num">v1 · Complete Physics</div>
+        <div class="vc-name" style="color:var(--cyan)">Full Standard Model + Controls</div>
+        <div class="vc-desc">Most complete physics. Keyboard controls (SPACE/R/H/G). Comprehensive HUD. Full decay chains. Higgs threshold mechanism. Texture overlay system.</div>
+        <div class="vc-chips">
+          <span class="chip c-cyan">keyboard controls</span>
+          <span class="chip c-cyan">full HUD</span>
+          <span class="chip c-cyan">texture overlays</span>
+        </div>
+      </a>
+
+      <a href="archive/higgs-v2.html" class="ver-card vc-v2">
+        <div class="vc-num">v2 · Quantum Gravity</div>
+        <div class="vc-name" style="color:var(--yellow)">Standard Model + Spacetime</div>
+        <div class="vc-desc">Physics-first with time-stepped DT engine. Real spacetime warping grid when gravitons active — exponential falloff from center. Proper simulation timestep.</div>
+        <div class="vc-chips">
+          <span class="chip c-yellow">DT timestep</span>
+          <span class="chip c-yellow">spacetime warp</span>
+          <span class="chip c-yellow">gravitons</span>
+        </div>
+      </a>
+
+      <a href="archive/higgs-v3.html" class="ver-card vc-v3">
+        <div class="vc-num">v3 · Dark Matter</div>
+        <div class="vc-name" style="color:var(--mag)">Standard Model + DM + Gravity</div>
+        <div class="vc-desc">Most particles. Dark matter halo (χ) triggered by graviton count. Scrolling neon grid. {00 ^?^ 00} transition display. All particle types and decay chains.</div>
+        <div class="vc-chips">
+          <span class="chip c-mag">dark matter χ</span>
+          <span class="chip c-mag">neon grid</span>
+          <span class="chip c-mag">{00 ^?^ 00}</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- ── PARTICLE TABLE ─────────────────────────────────── -->
+  <div class="section">
+    <div class="section-hdr">
+      <span class="sec-num">§ 02</span>
+      <span class="sec-title">Particle Inventory</span>
+      <span class="sec-tag">enterprise edition · 14 types</span>
+    </div>
+    <div style="overflow-x:auto;border:1px solid var(--edge);border-radius:6px;background:var(--panel)">
+      <table class="ptable">
+        <thead><tr>
+          <th>Symbol</th><th>Particle</th><th>Class</th><th>Decay Chain</th><th>In Suite</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="pt-sym" style="color:#f44">●</td><td class="pt-name">Proton p⁺</td><td class="pt-class">Baryon · uud quarks</td><td class="pt-decay">Stable (in atom)</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#48f">●</td><td class="pt-name">Neutron n⁰</td><td class="pt-class">Baryon · udd quarks</td><td class="pt-decay">n → p⁺ + e⁻ + W⁻ → p⁺ + e⁻ + ν̄e</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#f66 ">·</td><td class="pt-name">Quarks u/d</td><td class="pt-class">Fermion</td><td class="pt-decay">Confined in nucleons</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#0ff">●</td><td class="pt-name">Electron e⁻</td><td class="pt-class">Lepton · shell 8d/4d/0d</td><td class="pt-decay">Stable</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#f80">●</td><td class="pt-name">Muon μ⁻</td><td class="pt-class">Lepton</td><td class="pt-decay">μ⁻ → e⁻ + ν̄e + νμ</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#f80">●</td><td class="pt-name">Tau τ⁻</td><td class="pt-class">Lepton</td><td class="pt-decay">τ⁻ → μ⁻ + ν̄μ + ντ or hadrons</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#0f0">▲</td><td class="pt-name">Neutrino ν</td><td class="pt-class">Lepton · near-massless</td><td class="pt-decay">Stable (escaping)</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#ff0">~</td><td class="pt-name">Photon γ</td><td class="pt-class">Gauge boson · EM</td><td class="pt-decay">Emitted on e⁻ transitions</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#f0f">≋</td><td class="pt-name">Gluon g</td><td class="pt-class">Gauge boson · strong</td><td class="pt-decay">Exchange between nucleons</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#fa0">■</td><td class="pt-name">W±, Z⁰ boson</td><td class="pt-class">Gauge boson · weak</td><td class="pt-decay">W⁻ mediates beta decay</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#f5f">★</td><td class="pt-name">Higgs H</td><td class="pt-class">Scalar boson · mass field</td><td class="pt-decay">H → γγ or H → bb̄</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#f0f">⬡</td><td class="pt-name">Graviton G</td><td class="pt-class">Tensor boson · gravity (hyp.)</td><td class="pt-decay">Warps spacetime grid</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#444">◆</td><td class="pt-name">Dark Matter χ</td><td class="pt-class">BSM · halo</td><td class="pt-decay">Graviton-attracted orbit</td><td class="pt-impl pi-yes">✓</td></tr>
+          <tr><td class="pt-sym" style="color:#fc0">◆</td><td class="pt-name">Meson π</td><td class="pt-class">Hadron · quark-antiquark</td><td class="pt-decay">From Higgs/tau hadronization</td><td class="pt-impl pi-yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── KEYBOARD CONTROLS ──────────────────────────────── -->
+  <div class="section">
+    <div class="section-hdr">
+      <span class="sec-num">§ 03</span>
+      <span class="sec-title">Keyboard Controls</span>
+      <span class="sec-tag">enterprise edition only</span>
+    </div>
+    <div class="ctrl-grid">
+      <div class="ctrl-item"><div class="ctrl-key">[SPACE]</div><div class="ctrl-desc">Pause / resume simulation</div></div>
+      <div class="ctrl-item"><div class="ctrl-key">[R]</div><div class="ctrl-desc">Reset — restore initial atom state</div></div>
+      <div class="ctrl-item"><div class="ctrl-key">[H]</div><div class="ctrl-desc">Spawn Higgs boson at nucleus (H → γγ or bb̄)</div></div>
+      <div class="ctrl-item"><div class="ctrl-key">[G]</div><div class="ctrl-desc">Gluon burst — 10 simultaneous exchanges</div></div>
+      <div class="ctrl-item"><div class="ctrl-key">[D]</div><div class="ctrl-desc">Dark matter injection — 3 χ particles added to halo</div></div>
+      <div class="ctrl-item"><div class="ctrl-key">[W]</div><div class="ctrl-desc">Spawn random weak boson (W⁺, W⁻, or Z⁰)</div></div>
+    </div>
+  </div>
+
+  <!-- ── PHYSICS REFERENCE ──────────────────────────────── -->
+  <div class="section">
+    <div class="section-hdr">
+      <span class="sec-num">§ 04</span>
+      <span class="sec-title">Physics Reference</span>
+      <span class="sec-tag">decay chains and interactions simulated</span>
+    </div>
+    <div class="phys-grid">
+      <div class="phys-card">
+        <div class="phys-title">Beta Decay</div>
+        <div class="phys-eq">n → p⁺ + W⁻ → p⁺ + e⁻ + ν̄e<br>d quark → u quark + W⁻</div>
+        <div class="phys-note">Weak nuclear force. Neutron half-life ~15 min free. In nucleus: stabilized.</div>
+      </div>
+      <div class="phys-card">
+        <div class="phys-title">Muon Decay</div>
+        <div class="phys-eq">μ⁻ → e⁻ + ν̄e + νμ<br>τ ≈ 2.2 μs (longest unstable lepton)</div>
+        <div class="phys-note">Leptonic weak decay. Produces two neutrinos, one electron.</div>
+      </div>
+      <div class="phys-card">
+        <div class="phys-title">Tau Decay</div>
+        <div class="phys-eq">τ⁻ → μ⁻ + ν̄μ + ντ (17.4%)<br>τ⁻ → hadrons + ντ (64.8%)</div>
+        <div class="phys-note">Heaviest lepton. Hadronic channel dominant — produces mesons.</div>
+      </div>
+      <div class="phys-card">
+        <div class="phys-title">Higgs Decay</div>
+        <div class="phys-eq">H → γγ (0.23%)<br>H → bb̄ (58.2% dominant)<br>τ_H ≈ 1.6 × 10⁻²² s</div>
+        <div class="phys-note">Mass field excitation. Threshold-triggered when gluon exchange &gt; 200.</div>
+      </div>
+      <div class="phys-card">
+        <div class="phys-title">Electron Transitions</div>
+        <div class="phys-eq">8d → 4d → 0d → 8d<br>de-excitation: emit photon γ<br>{00 ^8^ 00} notation</div>
+        <div class="phys-note">Energy level transitions emit or absorb photons. Cyclic: 8→4→0→8.</div>
+      </div>
+      <div class="phys-card">
+        <div class="phys-title">Graviton + Spacetime</div>
+        <div class="phys-eq">Grid warp: sin(d·ω − t·v) × e^(−d/L)<br>DM trigger: G-count > 5</div>
+        <div class="phys-note">Hypothetical tensor boson. Warp amplitude decays exponentially with distance.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ─────────────────────────────────────────── -->
+  <footer>
+    <div>Higgs Suite · ROOT0-ATTRIBUTION-v1.0 · <b style="color:#00ccdd">David Lee Wise</b> / ROOT0 / TriPod LLC</div>
+    <div>AVAN (Claude Sonnet 4.6) · <a href="https://github.com/DavidWise01/higgs-suite">github.com/DavidWise01/higgs-suite</a> · CC-BY-ND-4.0</div>
+  </footer>
+
+</div>
+</body>
+</html>
