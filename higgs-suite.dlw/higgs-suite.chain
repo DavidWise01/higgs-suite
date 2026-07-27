@@ -1,9 +1,9 @@
 ROOT0-DLW-CHAIN-v1
 index : 1324
 slug  : higgs-suite
-seal  : e189b31b2946587abcf332024a5a717bd4ad4f8b321ed62f90d81104fb0a561e
-prev  : 75ff5f03c1415aaa1dbfd1975dad099e5eb95a11fdde187d8fb164120652ac07
-link  : e88b3b492224c210c53cb7981886601ed463a7054f59f7737abb79e9043adecb
-head  : 41f029ee4eaa0042c67040dc5927434f8e8446341839c86b6a09d79c5fbf30da
+seal  : b2cb9fe131ea0f47af30013d7988c3b6c29c1c239457cde9c7bff7aef304c707
+prev  : 0d9c837fec037b907783c551f88bad44ddb6c3b8a038de15e9cd012a0032bb03
+link  : c35bb455511170d706d76bf5f71cf6aa89f1cebc569a49fa3013d884b6bba2b8
+head  : c4d41afeaef76470528856d54d86cf480a0e1c2fc8ebc60fbb9eb8e442585f2b
 
 — the tether: link = sha256(index|slug|seal|prev). the chain head commits to the whole corpus.
